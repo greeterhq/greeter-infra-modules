@@ -1,4 +1,10 @@
 fileignoreconfig:
+- filename: openspec/specs/dynamodb-counter-module/spec.md
+  checksum: 320348b2b29c2fc71a3ebdee9ee45ba31372f2fc35288cbd6832ae3e0f1a2fb6
+- filename: openspec/specs/kms-key-module/spec.md
+  checksum: cbc153572b634d463af3713e9081b4e15ebc14da3bae6769c1b9bfa961b2731f
+- filename: openspec/specs/module-quality-gates/spec.md
+  checksum: 6fe70f033e9690c52aba2595ad3d114884a1f1ec4bb88e47cd6e2c211106796a
 - filename: modules/kms-key/README.md
   checksum: c4074d463f31896efbf76ce60e80701c1d29571c2ecf5b4d776eb6f7e54e0181
 - filename: policy/workflow.rego

@@ -1,4 +1,16 @@
 fileignoreconfig:
+- filename: openspec/changes/add-terraform-modules/design.md
+  checksum: 4cb9ac05d30b8c5bce03de6a7a017396b00ec15d5be09d7a5a6d138f7ffd5f83
+- filename: openspec/changes/add-terraform-modules/tasks.md
+  checksum: 1c6c298285d9429de4e42b419bb3b461e437d194b1065bef05584cbe983d95fc
+- filename: openspec/changes/add-terraform-modules/specs/dynamodb-counter-module/spec.md
+  checksum: 4ce7777c2865bf2df0043dc79ce9165dd8df7bd6448b4e37f664d9247f567e3d
+- filename: openspec/changes/add-terraform-modules/specs/kms-key-module/spec.md
+  checksum: 1c5d68240c612a1789d55c813458da441e99498aba00e93822b5eb238c2d0345
+- filename: openspec/changes/add-terraform-modules/proposal.md
+  checksum: dad8e237eca6d63c983ed39cf638c4dbcf93ebddbffe84d346a1aa2f8f07623e
+- filename: openspec/changes/add-terraform-modules/specs/module-quality-gates/spec.md
+  checksum: 753bcc9183a05fd0bcbcb5b89cf8bd1dc27f9f28e36d1b62cd7698fa963a6353
 - filename: docs/inventory/greeter-http-prod.processed.json
   checksum: ac7661aa601e86beb8cd453840238288b00243ad1a93eb0082bae859d9c4e6be
 - filename: docs/inventory/greeter-http-dev.processed.json

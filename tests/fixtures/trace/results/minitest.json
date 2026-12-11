@@ -1,0 +1,14 @@
+[
+  {
+    "file": "tests/scripts/quality-gates-run-in-a-fixed-order_test.rb",
+    "line": 131,
+    "name": "test_steps_run_in_the_documented_order",
+    "status": "passed"
+  },
+  {
+    "file": "tests/scripts/quality-gates-run-in-a-fixed-order_test.rb",
+    "line": 138,
+    "name": "test_a_failing_step_is_named_and_stops_the_run",
+    "status": "failed"
+  }
+]

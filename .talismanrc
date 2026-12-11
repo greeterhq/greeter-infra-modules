@@ -1,8 +1,32 @@
 fileignoreconfig:
+- filename: tests/scripts/quality-gates-run-in-a-fixed-order_test.rb
+  checksum: e0932f7ab0162471ea49428975601ffdcc92f89424e0ebfe850858b5fc94f6bf
+- filename: tests/fixtures/trace/results/terraform/kms-key.jsonl
+  checksum: f4056d6803c040c2f127bb0ae55b87c0d8a522e67a9836cf23668e02d0acc344
+- filename: tests/test_helper.rb
+  checksum: 86d197a04992bcf316a66a6947bc160e459928c93df945295d7cc80cdedaf7d0
+- filename: modules/kms-key/tests/key-rotation-and-key-policy.tftest.hcl
+  checksum: f7b0befed941fbc0fbfe7e1607c95ffa203475e4dc5182ab15480baf54d0123c
+- filename: policy/tests/iam-identity-policies-have-no-wildcards_test.rego
+  checksum: d2d58dbb33bb8eb45f8d470dd508bb59e05557a6c45c971bff5d4a70568ef25b
+- filename: policy/tests/modules-contain-no-account-or-region-literals_test.rego
+  checksum: 60ca9ba3f4c022da2bb9ec1c665f83e7f761c39603f1d31f54be650ced934ff8
+- filename: policy/tests/dynamodb-tables-have-pitr-and-sse-enabled_test.rego
+  checksum: d4ca8b8e1a2f00f1ab5923f1e20802bebe2ad84800dcf2131ea28a5a105606e1
+- filename: tests/scripts/test-results-are-traced-to-openspec-scenarios_test.rb
+  checksum: e0eeadaa009495b2f7069b9fc92a0ac1ebc7f08db41471610ec6a6cad1ff6651
+- filename: tests/fixtures/workflows/pinned.yml
+  checksum: b5c7f58c178fa3fe5b46d1ec4340fc4b0bb83f1c858102393e16c8569617a7ea
+- filename: tests/fixtures/workflows/major-tag-comment.yml
+  checksum: 72f97b431d2767a5e08c6ae0fae418f948a36267939a816f0500ed825df49bae
+- filename: policy/tests/ci-has-no-aws-access_test.rego
+  checksum: 88c916cc48dbeeedd32fda4249b17981c3507cd2c392c67f39822073b23f6462
+- filename: policy/tests/ci-workflows-are-hardened_test.rego
+  checksum: 61334d529c03bd95f44035ee43f2616eeb2fb6d19d23d181728fcd23f0809399
 - filename: openspec/changes/add-terraform-modules/design.md
   checksum: 4cb9ac05d30b8c5bce03de6a7a017396b00ec15d5be09d7a5a6d138f7ffd5f83
 - filename: openspec/changes/add-terraform-modules/tasks.md
-  checksum: 1c6c298285d9429de4e42b419bb3b461e437d194b1065bef05584cbe983d95fc
+  checksum: c289eadd193db57f1d3e356a005cd1e715ab837b895dce87325c5ea4af27e095
 - filename: openspec/changes/add-terraform-modules/specs/dynamodb-counter-module/spec.md
   checksum: 4ce7777c2865bf2df0043dc79ce9165dd8df7bd6448b4e37f664d9247f567e3d
 - filename: openspec/changes/add-terraform-modules/specs/kms-key-module/spec.md

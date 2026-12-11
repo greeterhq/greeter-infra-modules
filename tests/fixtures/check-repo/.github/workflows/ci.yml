@@ -1,0 +1,5 @@
+name: fixture
+on: push
+permissions:
+  contents: read
+jobs: {}

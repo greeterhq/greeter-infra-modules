@@ -1,0 +1,117 @@
+[
+    {
+        "logical": "CanaryArtifactsBucket",
+        "type": "AWS::S3::Bucket",
+        "physical": "greeter-http-dev-canaryartifactsbucket-3swuyf1tkpnx"
+    },
+    {
+        "logical": "CanaryRole",
+        "type": "AWS::IAM::Role",
+        "physical": "greeter-http-dev-CanaryRole-5TiEM3P8I6WB"
+    },
+    {
+        "logical": "CanarySuccessAlarm",
+        "type": "AWS::CloudWatch::Alarm",
+        "physical": "greeter-http-dev-CanarySuccessAlarm-gspwr6gdXhvP"
+    },
+    {
+        "logical": "EncryptionKey",
+        "type": "AWS::KMS::Key",
+        "physical": "06ab9d34-f2a4-4ef9-a86c-a4db94d738a1"
+    },
+    {
+        "logical": "FastBurn1hAlarm",
+        "type": "AWS::CloudWatch::Alarm",
+        "physical": "greeter-http-dev-FastBurn1hAlarm-cReyXlUAWw8y"
+    },
+    {
+        "logical": "FastBurn5mAlarm",
+        "type": "AWS::CloudWatch::Alarm",
+        "physical": "greeter-http-dev-FastBurn5mAlarm-UrfF9guph3oY"
+    },
+    {
+        "logical": "FastBurnPageAlarm",
+        "type": "AWS::CloudWatch::CompositeAlarm",
+        "physical": "greeter-http-dev-FastBurnPageAlarm-rD57ln9f1sOd"
+    },
+    {
+        "logical": "GreeterFunction",
+        "type": "AWS::Lambda::Function",
+        "physical": "greeter-http-dev-GreeterFunction-1InZLkwnskyH"
+    },
+    {
+        "logical": "GreeterFunctionLogGroup",
+        "type": "AWS::Logs::LogGroup",
+        "physical": "/aws/lambda/greeter-http-dev-GreeterFunction-1InZLkwnskyH"
+    },
+    {
+        "logical": "GreeterFunctionPostGreetingPermission",
+        "type": "AWS::Lambda::Permission",
+        "physical": "greeter-http-dev-GreeterFunctionPostGreetingPermission-PAGq5ez8wSlg"
+    },
+    {
+        "logical": "GreeterFunctionRole",
+        "type": "AWS::IAM::Role",
+        "physical": "greeter-http-dev-GreeterFunctionRole-ZAinWKjFy4GR"
+    },
+    {
+        "logical": "GreetingsTable",
+        "type": "AWS::DynamoDB::Table",
+        "physical": "greeter-http-dev-GreetingsTable-VR2GAUHCFMS2"
+    },
+    {
+        "logical": "HealthCanary",
+        "type": "AWS::Synthetics::Canary",
+        "physical": "greeter-http-dev"
+    },
+    {
+        "logical": "Http5xxAlarm",
+        "type": "AWS::CloudWatch::Alarm",
+        "physical": "greeter-http-dev-Http5xxAlarm-b2Iikp0RQIxs"
+    },
+    {
+        "logical": "HttpApi",
+        "type": "AWS::ApiGatewayV2::Api",
+        "physical": "q2ypn34esg"
+    },
+    {
+        "logical": "HttpApiAccessLogGroup",
+        "type": "AWS::Logs::LogGroup",
+        "physical": "/aws/apigateway/greeter-http-dev-access"
+    },
+    {
+        "logical": "HttpApiApiGatewayDefaultStage",
+        "type": "AWS::ApiGatewayV2::Stage",
+        "physical": "$default"
+    },
+    {
+        "logical": "HttpLatencyP95Alarm",
+        "type": "AWS::CloudWatch::Alarm",
+        "physical": "greeter-http-dev-HttpLatencyP95Alarm-oz9l6L9fOWyq"
+    },
+    {
+        "logical": "PagingTopic",
+        "type": "AWS::SNS::Topic",
+        "physical": "arn:aws:sns:eu-west-2:757721680185:greeter-http-dev-PagingTopic-jyIxyqpFdQuo"
+    },
+    {
+        "logical": "SloDashboard",
+        "type": "AWS::CloudWatch::Dashboard",
+        "physical": "greeter-http-dev-slo"
+    },
+    {
+        "logical": "SlowBurn30mAlarm",
+        "type": "AWS::CloudWatch::Alarm",
+        "physical": "greeter-http-dev-SlowBurn30mAlarm-BSs42FbypLSs"
+    },
+    {
+        "logical": "SlowBurn6hAlarm",
+        "type": "AWS::CloudWatch::Alarm",
+        "physical": "greeter-http-dev-SlowBurn6hAlarm-2C6EAhOn1ui8"
+    },
+    {
+        "logical": "SlowBurnTicketAlarm",
+        "type": "AWS::CloudWatch::CompositeAlarm",
+        "physical": "greeter-http-dev-SlowBurnTicketAlarm-MpPxIeb5VPHe"
+    }
+]

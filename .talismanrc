@@ -1,4 +1,8 @@
 fileignoreconfig:
+- filename: docs/inventory/greeter-http-prod.processed.json
+  checksum: ac7661aa601e86beb8cd453840238288b00243ad1a93eb0082bae859d9c4e6be
+- filename: docs/inventory/greeter-http-dev.processed.json
+  checksum: a5380de6653fbc64832daca49d153801fa08d6df687053d4851506eae603aaf7
 - filename: docs/inventory/greeter-http.template.yaml
   checksum: 2db54d224600de66e51e815d816d5d1b9d1e91e4b1f694e0f74c4b5abdf6f491
 - filename: .kiro/skills/openspec-verify-change/SKILL.md

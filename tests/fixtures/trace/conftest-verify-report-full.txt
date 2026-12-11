@@ -1,0 +1,27 @@
+tests/fixtures/trace/conftest-policy/modules-contain-no-account-or-region-literals_test.rego:15:
+data.fixture_literals_test.test_region_name_in_a_module_is_denied: FAIL (3.281542ms)
+tests/fixtures/trace/conftest-policy/modules-contain-no-account-or-region-literals_test.rego:10:
+data.fixture_literals_test.test_account_id_in_a_module_is_denied: PASS (5.358292ms)
+--------------------------------------------------------------------------------
+FAILURES
+--------------------------------------------------------------------------------
+data.fixture_literals_test.test_region_name_in_a_module_is_denied: FAIL (3.281542ms)
+
+  query:1                                                                    Enter data.fixture_literals_test.test_region_name_in_a_module_is_denied = _  
+  query:1                                                                    | Eval data.fixture_literals_test.test_region_name_in_a_module_is_denied = _  
+  query:1                                                                    | Unify data.fixture_literals_test.test_region_name_in_a_module_is_denied = _  
+  query:1                                                                    | Index data.fixture_literals_test.test_region_name_in_a_module_is_denied (matched 1 rule, early exit)  
+  tests/.../modules-contain-no-account-or-region-literals_test.rego:15       | Enter data.fixture_literals_test.test_region_name_in_a_module_is_denied  
+  tests/.../modules-contain-no-account-or-region-literals_test.rego:16       | | Eval msg = data.fixture_literals.deny[__local4__] with input as {"value": "eu-west-2"}  
+  tests/.../modules-contain-no-account-or-region-literals_test.rego:16       | | Unify msg = data.fixture_literals.deny[__local4__]  
+  tests/.../modules-contain-no-account-or-region-literals_test.rego:16       | | Index data.fixture_literals.deny (matched 0 rules, early exit)  
+  tests/.../modules-contain-no-account-or-region-literals_test.rego:16       | | Fail msg = data.fixture_literals.deny[__local4__] with input as {"value": "eu-west-2"}  
+  query:1                                                                    | Fail data.fixture_literals_test.test_region_name_in_a_module_is_denied = _  
+
+  tests/fixtures/trace/conftest-policy/modules-contain-no-account-or-region-literals_test.rego:16:
+    	some msg in fixture_literals.deny with input as {"value": "eu-west-2"}
+
+
+--------------------------------------------------------------------------------
+PASS: 1/2
+FAIL: 1/2

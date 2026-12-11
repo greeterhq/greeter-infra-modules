@@ -1,0 +1,119 @@
+#!/usr/bin/env ruby
+# frozen_string_literal: true
+
+# Runs every quality gate of greeter-infra-modules in a fixed order (design D3).
+#
+#   bin/check
+#
+# Prints "==> <step>" before each step. On the first step that fails it prints
+# "bin/check: FAILED: <step>" and exits 1; later steps do not run, because they
+# depend on earlier ones (the trace needs the test results). Exits 0 when every
+# step passes.
+#
+# Tools are found on PATH; helper scripts (bin/check-action-pins, bin/repo-trace,
+# bin/trace-check) are run relative to the current directory, which must be the
+# repository root. Raw results go to tmp/results/ and plans to tmp/plans/; both
+# are cleared first. Stdlib only.
+
+require 'fileutils'
+require 'json'
+require 'open3'
+
+RESULTS = 'tmp/results'
+PLANS = 'tmp/plans'
+
+def fail_step(name, output = nil)
+  puts output unless output.nil? || output.empty?
+  puts "bin/check: FAILED: #{name}"
+  exit 1
+end
+
+# Runs one step. With out:, stdout is saved to that file instead of printed.
+def step(name, *command, chdir: '.', out: nil, show: ->(text) { text })
+  puts "==> #{name}"
+  if out
+    stdout, stderr, status = Open3.capture3(*command, chdir: chdir)
+    FileUtils.mkdir_p(File.dirname(out))
+    File.write(out, stdout)
+    warn stderr unless stderr.empty?
+    fail_step(name, show.call(stdout)) unless status.success?
+  else
+    fail_step(name) unless system(*command, chdir: chdir)
+  end
+rescue SystemCallError => e
+  fail_step(name, e.message)
+end
+
+def directories(pattern)
+  Dir.glob(pattern).select { |path| File.directory?(path) }.sort
+end
+
+# terraform test -json output is one JSON message per line; show the messages.
+def terraform_messages(jsonl)
+  jsonl.lines.filter_map do |line|
+    JSON.parse(line)['@message']
+  rescue JSON::ParserError
+    line.chomp
+  end.join("\n")
+end
+
+FileUtils.rm_rf([RESULTS, PLANS])
+FileUtils.mkdir_p([RESULTS, PLANS])
+
+modules = directories('modules/*')
+examples = directories('examples/*')
+
+step('terraform fmt -check -recursive', 'terraform', 'fmt', '-check', '-recursive')
+
+modules.each do |dir|
+  step("terraform init (#{dir})", 'terraform', 'init', '-backend=false', '-input=false', chdir: dir)
+  step("terraform validate (#{dir})", 'terraform', 'validate', chdir: dir)
+  step("terraform test (#{dir})", 'terraform', 'test', '-json', chdir: dir,
+                                                                 out: File.join(RESULTS, 'terraform', "#{File.basename(dir)}.jsonl"),
+                                                                 show: method(:terraform_messages))
+end
+
+step('tflint --init', 'tflint', '--init')
+step('tflint --recursive', 'tflint', '--recursive')
+
+step('checkov (modules)', 'checkov', '-d', 'modules', '--framework', 'terraform', '--quiet', '--compact')
+
+step('conftest verify (policy)', 'conftest', 'verify', '--policy', 'policy', '--report', 'full',
+     out: File.join(RESULTS, 'conftest-verify.txt'))
+
+plan_files = examples.map do |dir|
+  name = File.basename(dir)
+  plan = File.expand_path(File.join(PLANS, "#{name}.tfplan"))
+  step("terraform init (#{dir})", 'terraform', 'init', '-backend=false', '-input=false', chdir: dir)
+  step("terraform plan (#{dir})", 'terraform', 'plan', '-input=false', "-out=#{plan}", chdir: dir)
+  step("terraform show -json (#{dir})", 'terraform', 'show', '-json', plan, chdir: dir, out: File.join(PLANS, "#{name}.json"))
+  File.join(PLANS, "#{name}.json")
+end
+
+step('conftest test (example plans)', 'conftest', 'test', '--policy', 'policy',
+     '--namespace', 'plan_iam', '--namespace', 'plan_dynamodb', *plan_files)
+
+module_files = Dir.glob('modules/**/*.tf').grep_v(%r{(\A|/)(tests|examples)/}).sort
+step('conftest test (hcl_literals)', 'conftest', 'test', '--policy', 'policy', '--parser', 'hcl2', '--combine',
+     '--namespace', 'hcl_literals', *module_files)
+step('conftest test (examples_provider)', 'conftest', 'test', '--policy', 'policy', '--parser', 'hcl2', '--combine',
+     '--namespace', 'examples_provider', *Dir.glob('examples/*/*.tf').sort)
+workflows = Dir.glob('.github/workflows/*.yml').sort
+step('conftest test (workflow)', 'conftest', 'test', '--policy', 'policy', '--combine', '--namespace', 'workflow', *workflows)
+step('conftest test (dependabot)', 'conftest', 'test', '--policy', 'policy', '--namespace', 'dependabot',
+     '.github/dependabot.yml')
+
+modules.each do |dir|
+  step("terraform-docs --output-check (#{dir})", 'terraform-docs', 'markdown', 'table', '--output-file', 'README.md',
+       '--output-check', dir)
+end
+
+step('bin/check-action-pins', 'bin/check-action-pins', *workflows)
+
+step('script tests (tests/scripts)', 'ruby', '-Itests', '-e',
+     'Dir.glob("tests/scripts/*_test.rb").sort.each { |file| require File.expand_path(file) }')
+
+step('bin/repo-trace', 'bin/repo-trace')
+step('bin/trace-check', 'bin/trace-check')
+
+puts 'bin/check: all quality gates passed'

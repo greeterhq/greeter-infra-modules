@@ -1,0 +1,6 @@
+#!/usr/bin/env ruby
+# frozen_string_literal: true
+
+# Stub for the fixture repo; logs the call through tests/fixtures/fakebin/fake_tool.rb.
+FAKE_TOOL_NAME = 'bin/trace-check'
+load File.join(ENV.fetch('FAKEBIN_DIR'), 'fake_tool.rb')

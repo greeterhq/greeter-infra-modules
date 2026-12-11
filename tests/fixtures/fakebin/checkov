@@ -1,0 +1,5 @@
+#!/usr/bin/env ruby
+# frozen_string_literal: true
+
+# Stub checkov; see fake_tool.rb.
+load File.join(__dir__, 'fake_tool.rb')

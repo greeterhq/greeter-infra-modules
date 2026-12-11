@@ -1,0 +1,35 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "terraform-fmt-and-tflint-on-save",
+      "description": "Run terraform fmt and tflint whenever a Terraform file is saved",
+      "trigger": "PostFileSave",
+      "matcher": "\\.(tf|tftest\\.hcl)$",
+      "action": {
+        "type": "command",
+        "command": "terraform fmt -recursive && tflint --recursive --minimum-failure-severity=error"
+      },
+      "timeout": 120
+    },
+    {
+      "name": "protect-tests-during-apply",
+      "description": "Block agent writes to any tests/ directory, this hook config and the guard unless the user has created tmp/allow-test-edits (user-only; every decision is logged to tmp/guard.log)",
+      "trigger": "PreToolUse",
+      "matcher": "fs_write|str_replace|fs_append|delete_file|smart_relocate|semantic_rename|execute_bash|run_command",
+      "action": {
+        "type": "command",
+        "command": "bin/guard-test-edits"
+      }
+    },
+    {
+      "name": "full-check-when-agent-stops",
+      "trigger": "Stop",
+      "action": {
+        "type": "command",
+        "command": "if [ -x bin/check ]; then bin/check; else echo 'bin/check does not exist yet'; fi"
+      },
+      "timeout": 600
+    }
+  ]
+}

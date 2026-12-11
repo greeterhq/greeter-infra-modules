@@ -95,7 +95,7 @@ Steps, in spec order:
 4. `checkov -d modules --framework terraform --quiet --compact`
 5. `conftest verify --policy policy --report full` (stdout saved to `tmp/results/conftest-verify.txt`)
 6. for each `examples/*`: `terraform init -backend=false`, `terraform plan -out tmp/plans/<name>.tfplan`, `terraform show -json` to `tmp/plans/<name>.json`, then `conftest test --policy policy --namespace plan_iam --namespace plan_dynamodb tmp/plans/*.json`
-7. HCL and workflow policies: `conftest test --parser hcl2 --combine --namespace hcl_literals <modules .tf files outside tests/ and examples/>`; `conftest test --parser hcl2 --combine --namespace examples_provider examples/*/*.tf`; `conftest test --namespace workflow .github/workflows/*.yml`; `conftest test --namespace dependabot .github/dependabot.yml`
+7. HCL and workflow policies: `conftest test --parser hcl2 --combine --namespace hcl_literals <modules .tf files outside tests/ and examples/>`; `conftest test --parser hcl2 --combine --namespace examples_provider examples/*/*.tf`; `conftest test --combine --namespace workflow .github/workflows/*.yml`; `conftest test --namespace dependabot .github/dependabot.yml` (one document, not combined)
 8. for each module: `terraform-docs markdown table --output-file README.md --output-check modules/<m>`
 9. `bin/check-action-pins .github/workflows/*.yml`
 10. script tests: `ruby -Itests -e` requiring every `tests/scripts/*_test.rb` in one process
@@ -114,14 +114,14 @@ All policies use `import rego.v1` and one package per namespace, with the allowl
 | `policy/iam.rego` | `plan_iam` | `terraform show -json` plan |
 | `policy/dynamodb.rego` | `plan_dynamodb` | plan |
 | `policy/examples_provider.rego` | `examples_provider` | `--combine` HCL of `examples/*/*.tf` |
-| `policy/workflow.rego` | `workflow` | one workflow YAML |
-| `policy/dependabot.rego` | `dependabot` | `.github/dependabot.yml` |
+| `policy/workflow.rego` | `workflow` | `--combine` array of `{path, contents}` from `.github/workflows/*.yml` |
+| `policy/dependabot.rego` | `dependabot` | the single `.github/dependabot.yml` document |
 
 - `hcl_literals` walks every string value in each file's contents. It denies a match of `(^|[^0-9])[0-9]{12}([^0-9]|$)` or of a region name `(us|eu|ap|sa|ca|me|af|il|mx)(-gov)?-(north|south|east|west|central|northeast|northwest|southeast|southwest)-[0-9]+`, as `"<path>: <value>"`. It skips any path with a `tests/` or `examples/` segment. `--combine` is used so the policy sees the file path. bin/check also passes only non-test, non-example files, so the exclusion holds at both levels.
 - `plan_iam` reads `resource_changes` whose actions are not only `delete`. Policy strings come from `change.after.policy` for `aws_iam_policy` and `aws_iam_role_policy`, and from `change.after.inline_policy[_].policy` for `aws_iam_role`. It `json.unmarshal`s them and normalizes `Statement`, `Action` and `Resource` to arrays. It denies any action containing `*`, and `Resource "*"` unless every action is in the allowlist set. The message names `address`. `aws_kms_key` is never read.
 - `plan_dynamodb` denies an `aws_dynamodb_table` change whose `after.point_in_time_recovery[0].enabled` or `after.server_side_encryption[0].enabled` is not `true`.
-- `workflow` denies: top-level `permissions` not equal to `{"contents": "read"}`; `id-token: write` at workflow or job level; any step `uses` starting with `aws-actions/configure-aws-credentials`; any `secrets.<NAME>` reference (found by walking string values) where `NAME` contains `AWS` case-insensitively; any `actions/checkout` step whose `with.persist-credentials` is not `false`.
-- `dependabot` requires the `terraform` and `github-actions` entries in the spec.
+- `workflow` runs with `--combine` so every denial can start with the workflow's path, which the spec requires and the tests in `policy/tests` check. YAML's `on:` key arrives as `"true"`; the policy does not read it. Per file it denies: top-level `permissions` not equal to `{"contents": "read"}`; `id-token: write` at workflow or job level; any step `uses` starting with `aws-actions/configure-aws-credentials`; any `secrets.<NAME>` reference (found by walking string values) where `NAME` contains `AWS` case-insensitively; any `actions/checkout` step whose `with.persist-credentials` is not `false`.
+- `dependabot` reads the single `.github/dependabot.yml` document, not combined, because its tests in `policy/tests` use that shape. It requires the `terraform` and `github-actions` entries in the spec.
 
 Rego tests live in `policy/tests/<requirement-slug>_test.rego` as `test_<scenario_slug_with_underscores>`, with inline `with input as` documents. Larger plan inputs are JSON fixtures loaded through `data` (`conftest verify --data policy/tests/fixtures`, kept beside the rego tests).
 

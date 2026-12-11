@@ -16,26 +16,26 @@ Group 1 writes only under `tests/` directories, which `bin/guard-test-edits` pro
 
 ## 2. Implementation
 
-- [ ] 2.1 Create `modules/kms-key` (`versions.tf`, `variables.tf`, `main.tf`, `outputs.tf`, `README.md` with terraform-docs markers) per design D1. Verify: `terraform test` in `modules/kms-key` passes all 7 runs and `terraform-docs markdown table --output-file README.md --output-check modules/kms-key` exits 0.
-- [ ] 2.2 Create `modules/dynamodb-counter` per design D1, with the inline `#checkov:skip=CKV_AWS_119:...` from the design table. Verify: `terraform test` passes all 13 runs, and the terraform-docs output check exits 0.
-- [ ] 2.3 Create `.tflint.hcl` (preset `recommended`, `tflint-ruleset-aws` 0.50.0, `call_module_type = "local"`). Verify: `tflint --init && tflint --recursive` exits 0.
-- [ ] 2.4 Create `examples/kms-key` and `examples/dynamodb-counter` per design D5. Verify: with no AWS environment variables or config (`env -u AWS_PROFILE AWS_CONFIG_FILE=/dev/null AWS_SHARED_CREDENTIALS_FILE=/dev/null`), `terraform init -backend=false && terraform plan` succeeds in each.
-- [ ] 2.5 Write `policy/hcl_literals.rego`, `policy/iam.rego` (with the allowlist) and `policy/dynamodb.rego` per design D4. Verify: their rego tests from 1.4 pass in `conftest verify --policy policy --report full`, and `conftest test` of both example plans passes.
-- [ ] 2.6 Write `policy/workflow.rego`, `policy/dependabot.rego` and `policy/examples_provider.rego` per design D4. Verify: the remaining rego tests from 1.4 pass and `conftest verify --policy policy` exits 0.
-- [ ] 2.7 Write `bin/repo-trace` (Ruby stdlib, executable) per design D6. Verify: the repo-trace tests in `tests/scripts/test-results-are-traced-to-openspec-scenarios_test.rb` pass.
-- [ ] 2.8 Write `bin/trace-check` (Ruby stdlib, executable) per design D6. Verify: the trace-check tests in the same file pass.
-- [ ] 2.9 Write `bin/check` (Ruby stdlib, executable) per design D3. Verify: the three `bin/check` tests in `tests/scripts/quality-gates-run-in-a-fixed-order_test.rb` pass.
-- [ ] 2.10 Write `.github/workflows/ci.yml` and `.github/dependabot.yml` per design D7, with the action SHAs and tag comments given in the request. Verify: the CI and upload tests in `tests/scripts/` pass, `bin/check-action-pins .github/workflows/*.yml` exits 0, and `conftest test --namespace workflow .github/workflows/*.yml` and `conftest test --namespace dependabot .github/dependabot.yml` pass.
+- [x] 2.1 Create `modules/kms-key` (`versions.tf`, `variables.tf`, `main.tf`, `outputs.tf`, `README.md` with terraform-docs markers) per design D1. Verify: `terraform test` in `modules/kms-key` passes all 7 runs and `terraform-docs markdown table --output-file README.md --output-check modules/kms-key` exits 0.
+- [x] 2.2 Create `modules/dynamodb-counter` per design D1, with the inline `#checkov:skip=CKV_AWS_119:...` from the design table. Verify: `terraform test` passes all 13 runs, and the terraform-docs output check exits 0.
+- [x] 2.3 Create `.tflint.hcl` (preset `recommended`, `tflint-ruleset-aws` 0.50.0, `call_module_type = "local"`). Verify: `tflint --init && tflint --recursive` exits 0.
+- [x] 2.4 Create `examples/kms-key` and `examples/dynamodb-counter` per design D5. Verify: with no AWS environment variables or config (`env -u AWS_PROFILE AWS_CONFIG_FILE=/dev/null AWS_SHARED_CREDENTIALS_FILE=/dev/null`), `terraform init -backend=false && terraform plan` succeeds in each.
+- [x] 2.5 Write `policy/hcl_literals.rego`, `policy/iam.rego` (with the allowlist) and `policy/dynamodb.rego` per design D4. Verify: their rego tests from 1.4 pass in `conftest verify --policy policy --report full`, and `conftest test` of both example plans passes.
+- [x] 2.6 Write `policy/workflow.rego`, `policy/dependabot.rego` and `policy/examples_provider.rego` per design D4. Verify: the remaining rego tests from 1.4 pass and `conftest verify --policy policy` exits 0.
+- [x] 2.7 Write `bin/repo-trace` (Ruby stdlib, executable) per design D6. Verify: the repo-trace tests in `tests/scripts/test-results-are-traced-to-openspec-scenarios_test.rb` pass.
+- [x] 2.8 Write `bin/trace-check` (Ruby stdlib, executable) per design D6. Verify: the trace-check tests in the same file pass.
+- [x] 2.9 Write `bin/check` (Ruby stdlib, executable) per design D3. Verify: the three `bin/check` tests in `tests/scripts/quality-gates-run-in-a-fixed-order_test.rb` pass.
+- [x] 2.10 Write `.github/workflows/ci.yml` and `.github/dependabot.yml` per design D7, with the action SHAs and tag comments given in the request. Verify: the CI and upload tests in `tests/scripts/` pass, `bin/check-action-pins .github/workflows/*.yml` exits 0, and `conftest test --namespace workflow .github/workflows/*.yml` and `conftest test --namespace dependabot .github/dependabot.yml` pass.
 
 ## 3. Security
 
-- [ ] 3.1 Take the sha256 of `conftest_0.71.1_Linux_x86_64.tar.gz` and `terraform-docs-v0.25.1-linux-amd64.tar.gz` from each project's published release checksums file and put them in `ci.yml`. Verify: downloading each archive and running `sha256sum -c` with the recorded digest succeeds.
-- [ ] 3.2 Confirm each pinned action SHA is the commit its tag comment names (`git ls-remote https://github.com/<owner>/<repo> refs/tags/<tag>`, using the peeled `^{}` commit for annotated tags). Verify: all six match; report any mismatch to the user instead of changing the pin.
-- [ ] 3.3 Run `checkov -d modules --framework terraform --compact`. Verify: there are no failures, and the skipped checks are exactly the ones in design.md's checkov table, each with its inline reason.
-- [ ] 3.4 Walk the Terraform additions in `.kiro/steering/security-review.md` against the change and report the findings as a table. Verify: no item is open, or each open item is reported to the user.
-- [ ] 3.5 Check that no workflow `run:` block contains `${{`, that the only trigger events are `pull_request` and `push`, and that no secret other than the default `github.token` is referenced. Verify: a grep over `.github/workflows/` and the `workflow` conftest policy both come back clean.
+- [x] 3.1 Take the sha256 of `conftest_0.71.1_Linux_x86_64.tar.gz` and `terraform-docs-v0.25.1-linux-amd64.tar.gz` from each project's published release checksums file and put them in `ci.yml`. Verify: downloading each archive and running `sha256sum -c` with the recorded digest succeeds.
+- [x] 3.2 Confirm each pinned action SHA is the commit its tag comment names (`git ls-remote https://github.com/<owner>/<repo> refs/tags/<tag>`, using the peeled `^{}` commit for annotated tags). Verify: all six match; report any mismatch to the user instead of changing the pin.
+- [x] 3.3 Run `checkov -d modules --framework terraform --compact`. Verify: there are no failures, and the skipped checks are exactly the ones in design.md's checkov table, each with its inline reason.
+- [x] 3.4 Walk the Terraform additions in `.kiro/steering/security-review.md` against the change and report the findings as a table. Verify: no item is open, or each open item is reported to the user.
+- [x] 3.5 Check that no workflow `run:` block contains `${{`, that the only trigger events are `pull_request` and `push`, and that no secret other than the default `github.token` is referenced. Verify: a grep over `.github/workflows/` and the `workflow` conftest policy both come back clean.
 
 ## 4. Verification
 
-- [ ] 4.1 Run `bin/check` from the repository root. Verify: it exits 0, every step header prints in the design D3 order, `tmp/repo-trace.json` has schema `greeterhq.repo-trace.v1`, and `bin/trace-check` reports no uncovered scenario across all three capabilities.
-- [ ] 4.2 Run `openspec validate --all --strict`. Verify: it exits 0.
+- [x] 4.1 Run `bin/check` from the repository root. Verify: it exits 0, every step header prints in the design D3 order, `tmp/repo-trace.json` has schema `greeterhq.repo-trace.v1`, and `bin/trace-check` reports no uncovered scenario across all three capabilities.
+- [x] 4.2 Run `openspec validate --all --strict`. Verify: it exits 0.

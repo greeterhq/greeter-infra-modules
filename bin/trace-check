@@ -1,0 +1,114 @@
+#!/usr/bin/env ruby
+# frozen_string_literal: true
+
+# Fails when an OpenSpec scenario has no passed result in the repo trace (design D6).
+#
+#   bin/trace-check [--root DIR] [--trace FILE]
+#
+# Defaults: --root ., --trace tmp/repo-trace.json. Scenarios come from every
+# openspec/specs/**/spec.md and from the ADDED and MODIFIED sections of
+# openspec/changes/*/specs/**/spec.md; archived changes are ignored. Slugs follow
+# the greeterHQ rule: lowercase, each run of characters outside a-z0-9 becomes
+# "-", and "-" is trimmed from both ends.
+#
+# Prints "<spec file>: <requirement> / <scenario>" for each scenario without a
+# passed result and exits 1; otherwise prints a summary and exits 0. Stdlib only.
+
+require 'json'
+require 'optparse'
+require 'set'
+
+class TraceCheck
+  class Invalid < StandardError; end
+
+  Scenario = Struct.new(:file, :requirement, :scenario)
+
+  def self.slug(text)
+    text.downcase.gsub(/[^a-z0-9]+/, '-').gsub(/\A-+|-+\z/, '')
+  end
+
+  def initialize(root:, trace:)
+    @root = File.expand_path(root)
+    @trace = trace
+  end
+
+  def scenarios
+    main_specs.flat_map { |file| parse(file, delta: false) } + change_deltas.flat_map { |file| parse(file, delta: true) }
+  end
+
+  def uncovered
+    passed = passed_results
+    scenarios.reject { |entry| passed.include?([entry.requirement, entry.scenario]) }
+  end
+
+  private
+
+  def main_specs
+    Dir.glob(File.join(@root, 'openspec', 'specs', '**', 'spec.md')).sort
+  end
+
+  def change_deltas
+    Dir.glob(File.join(@root, 'openspec', 'changes', '*', 'specs', '**', 'spec.md'))
+       .reject { |file| file.start_with?(File.join(@root, 'openspec', 'changes', 'archive', '')) }
+       .sort
+  end
+
+  def parse(file, delta:)
+    relative = file.delete_prefix("#{@root}/")
+    section = delta ? nil : 'MAIN'
+    requirement = nil
+    found = []
+    File.readlines(file, chomp: true).each do |line|
+      if delta && (match = line.match(/\A##\s+(ADDED|MODIFIED|REMOVED|RENAMED)\s+Requirements/))
+        section = match[1]
+        requirement = nil
+      elsif (match = line.match(/\A###\s+Requirement:\s*(.+)/))
+        requirement = self.class.slug(match[1])
+      elsif (match = line.match(/\A####\s+Scenario:\s*(.+)/)) && counted?(section) && requirement
+        found << Scenario.new(relative, requirement, self.class.slug(match[1]))
+      end
+    end
+    found
+  end
+
+  def counted?(section)
+    %w[MAIN ADDED MODIFIED].include?(section)
+  end
+
+  def passed_results
+    raise Invalid, "#{@trace}: trace file not found" unless File.exist?(@trace)
+
+    results = JSON.parse(File.read(@trace))['results']
+    raise Invalid, "#{@trace}: results is not a list" unless results.is_a?(Array)
+
+    results.select { |entry| entry['status'] == 'passed' }.to_set { |entry| [entry['requirement'], entry['scenario']] }
+  rescue JSON::ParserError
+    raise Invalid, "#{@trace}: not valid JSON"
+  end
+end
+
+if $PROGRAM_NAME == __FILE__
+  options = { root: '.', trace: 'tmp/repo-trace.json' }
+  OptionParser.new do |parser|
+    parser.banner = 'usage: bin/trace-check [--root DIR] [--trace FILE]'
+    parser.on('--root DIR') { |value| options[:root] = value }
+    parser.on('--trace FILE') { |value| options[:trace] = value }
+  end.parse!
+
+  check = TraceCheck.new(root: options[:root], trace: options[:trace])
+  begin
+    uncovered = check.uncovered
+  rescue TraceCheck::Invalid => e
+    warn "bin/trace-check: #{e.message}"
+    exit 1
+  end
+
+  if uncovered.empty?
+    puts "bin/trace-check: every scenario has a passed result (#{check.scenarios.size} scenarios)"
+    exit 0
+  end
+
+  uncovered.each { |entry| puts "#{entry.file}: #{entry.requirement} / #{entry.scenario}" }
+  puts "bin/trace-check: #{uncovered.size} scenario(s) without a passed result"
+  exit 1
+end

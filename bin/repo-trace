@@ -1,0 +1,193 @@
+#!/usr/bin/env ruby
+# frozen_string_literal: true
+
+# Writes the greeterhq.repo-trace.v1 file for greeter-infra-modules (design D6).
+#
+#   bin/repo-trace [--results DIR] [--output FILE]
+#
+# Defaults: --results tmp/results, --output tmp/repo-trace.json. DIR holds what
+# bin/check saved:
+#   terraform/<module>.jsonl  terraform test -json output for modules/<module>
+#   conftest-verify.txt       conftest verify --report full output
+#   minitest.json             written by tests/test_helper.rb
+#
+# Each result has exactly requirement, scenario, status, source and location.
+# The requirement is the test file's name (the requirement slug); the scenario is
+# the run or test name without "test_" and with "_" turned into "-". Only slugs,
+# statuses, sources, locations and run metadata are written, never test output.
+#
+# Exits 1 and writes nothing when a value is malformed, an input is missing, or
+# conftest reports more passes or failures than could be named. Stdlib only.
+
+require 'fileutils'
+require 'json'
+require 'optparse'
+require 'time'
+
+class RepoTrace
+  class Invalid < StandardError; end
+
+  SCHEMA = 'greeterhq.repo-trace.v1'
+  REPO = 'greeter-infra-modules'
+  SLUG = /\A[a-z0-9]+(-[a-z0-9]+)*\z/
+  LOCATION = %r{\A[\w./-]+:\d+\z}
+  SHA = /\A[0-9a-f]{40}\z/
+  RUN_ID = /\A\d+\z/
+  STATUSES = %w[passed failed pending skipped].freeze
+  TERRAFORM_STATUS = { 'pass' => 'passed', 'fail' => 'failed', 'error' => 'failed', 'skip' => 'skipped' }.freeze
+  CONFTEST_FILE = /\A(?<file>\S+_test\.rego):(?<line>\d+):\z/
+  CONFTEST_TEST = /\Adata\.[\w.]+\.test_(?<name>\w+): (?<result>PASS|FAIL)\b/
+  CONFTEST_SUMMARY = %r{\A(?<result>PASS|FAIL): (?<count>\d+)/\d+\z}
+
+  def initialize(results_dir:, env: ENV, clock: Time)
+    @results_dir = results_dir
+    @env = env
+    @clock = clock
+  end
+
+  def document
+    results = (terraform_results + conftest_results + minitest_results)
+              .each { |result| validate(result) }
+              .sort_by { |result| result.values_at('location', 'requirement', 'scenario') }
+    { 'schema' => SCHEMA, 'repo' => REPO, 'sha' => sha, 'run_id' => run_id,
+      'recorded_at' => @clock.now.utc.iso8601, 'results' => results }
+  end
+
+  private
+
+  def result(requirement, scenario, status, source, location)
+    { 'requirement' => requirement, 'scenario' => scenario, 'status' => status, 'source' => source,
+      'location' => location }
+  end
+
+  def scenario_slug(name)
+    name.delete_prefix('test_').tr('_', '-')
+  end
+
+  def terraform_results
+    Dir.glob(File.join(@results_dir, 'terraform', '*.jsonl')).sort.flat_map do |path|
+      module_dir = File.join('modules', File.basename(path, '.jsonl'))
+      File.readlines(path).filter_map do |line|
+        message = JSON.parse(line)
+        next unless message['type'] == 'test_run' && message.dig('test_run', 'progress') == 'complete'
+
+        terraform_result(module_dir, message)
+      end
+    end
+  rescue JSON::ParserError
+    raise Invalid, 'terraform results: a line is not valid JSON'
+  end
+
+  def terraform_result(module_dir, message)
+    file = File.join(module_dir, message.fetch('@testfile'))
+    run = message.fetch('@testrun')
+    status = TERRAFORM_STATUS.fetch(message.dig('test_run', 'status')) do
+      raise Invalid, "#{file}: unknown terraform test status for run #{run}"
+    end
+    result(File.basename(file, '.tftest.hcl'), scenario_slug(run), status, 'terraform-test',
+           "#{file}:#{line_of_run(file, run)}")
+  end
+
+  def line_of_run(file, run)
+    raise Invalid, "#{file}: test file not found" unless File.exist?(file)
+
+    index = File.readlines(file).index { |line| line.match?(/\A\s*run\s+"#{Regexp.escape(run)}"/) }
+    raise Invalid, "#{file}: no run block named #{run}" if index.nil?
+
+    index + 1
+  end
+
+  # conftest verify --report full prints "<file>:<line>:" and then
+  # "data.<package>.test_<name>: PASS|FAIL (...)" for each test, and a
+  # "PASS: n/m" / "FAIL: n/m" summary.
+  def conftest_results
+    lines = read_input('conftest-verify.txt').lines(chomp: true)
+    results = lines.each_cons(2).filter_map do |file_line, test_line|
+      file = CONFTEST_FILE.match(file_line)
+      test = CONFTEST_TEST.match(test_line)
+      next unless file && test
+
+      result(File.basename(file[:file], '_test.rego'), scenario_slug(test[:name]),
+             test[:result] == 'PASS' ? 'passed' : 'failed', 'conftest', "#{file[:file]}:#{file[:line]}")
+    end
+    check_conftest_summary(lines, results)
+    results
+  end
+
+  def check_conftest_summary(lines, results)
+    lines.each do |line|
+      summary = CONFTEST_SUMMARY.match(line)
+      next unless summary
+
+      status = summary[:result] == 'PASS' ? 'passed' : 'failed'
+      named = results.count { |entry| entry['status'] == status }
+      next if named == summary[:count].to_i
+
+      raise Invalid, "conftest-verify.txt: summary reports #{summary[:count]} #{status} tests but #{named} could be named"
+    end
+  end
+
+  def minitest_results
+    entries = JSON.parse(read_input('minitest.json'))
+    raise Invalid, 'minitest.json: not a list' unless entries.is_a?(Array)
+
+    entries.map do |entry|
+      file = entry['file'].to_s
+      result(File.basename(file, '_test.rb'), scenario_slug(entry['name'].to_s), entry['status'], 'minitest',
+             "#{file}:#{entry['line']}")
+    end
+  rescue JSON::ParserError
+    raise Invalid, 'minitest.json: not valid JSON'
+  end
+
+  def read_input(name)
+    path = File.join(@results_dir, name)
+    raise Invalid, "#{name}: not found in #{@results_dir}" unless File.exist?(path)
+
+    File.read(path)
+  end
+
+  # Raises naming the field and location, never echoing the value.
+  def validate(entry)
+    check(entry['location'], LOCATION, 'invalid location (expected FILE:LINE)')
+    %w[requirement scenario].each do |field|
+      check(entry[field], SLUG, "invalid #{field} at #{entry['location']} (expected a lowercase slug)")
+    end
+    raise Invalid, "invalid status at #{entry['location']}" unless STATUSES.include?(entry['status'])
+  end
+
+  def sha
+    value = @env['GITHUB_SHA'] || IO.popen(%w[git rev-parse HEAD], err: File::NULL, &:read).strip
+    check(value, SHA, 'invalid sha (expected 40 lowercase hex characters)')
+  end
+
+  def run_id
+    value = @env['GITHUB_RUN_ID']
+    value.nil? ? nil : check(value, RUN_ID, 'invalid run_id (expected digits)')
+  end
+
+  def check(value, pattern, message)
+    raise Invalid, message unless value.is_a?(String) && value.match?(pattern)
+
+    value
+  end
+end
+
+if $PROGRAM_NAME == __FILE__
+  options = { results: 'tmp/results', output: 'tmp/repo-trace.json' }
+  OptionParser.new do |parser|
+    parser.banner = 'usage: bin/repo-trace [--results DIR] [--output FILE]'
+    parser.on('--results DIR') { |value| options[:results] = value }
+    parser.on('--output FILE') { |value| options[:output] = value }
+  end.parse!
+
+  begin
+    document = RepoTrace.new(results_dir: options[:results]).document
+  rescue RepoTrace::Invalid => e
+    warn "bin/repo-trace: #{e.message}"
+    exit 1
+  end
+  FileUtils.mkdir_p(File.dirname(options[:output]))
+  File.write(options[:output], "#{JSON.pretty_generate(document)}\n")
+  puts "bin/repo-trace: wrote #{document['results'].size} results to #{options[:output]}"
+end

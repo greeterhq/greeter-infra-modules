@@ -1,4 +1,22 @@
 fileignoreconfig:
+- filename: modules/kms-key/README.md
+  checksum: c4074d463f31896efbf76ce60e80701c1d29571c2ecf5b4d776eb6f7e54e0181
+- filename: policy/workflow.rego
+  checksum: aed3d60c352a73ecfeacd45440c6a05027a2338e45bc9976213d5405e00c70ee
+- filename: modules/dynamodb-counter/main.tf
+  checksum: a2993736ae274d9c10dac9b5caba8fb09e8b99d09eed5e588b43e9ed2da379a6
+- filename: bin/repo-trace
+  checksum: b8e7f9ff25ed65e4cb89dfc50277d77185d9150b5a3324d399efe6f6e30eb6db
+- filename: examples/kms-key/providers.tf
+  checksum: 123224823c87ad542d30793341b2d254f97213aed0598b91f9e7fcd6408daa89
+- filename: policy/examples_provider.rego
+  checksum: eed27cbe3b0d60f52dea38838f2dcabe66c6ffd9539765b88335aa75a752c768
+- filename: bin/trace-check
+  checksum: 867a06aee51c504d6faa058d483a0eddd3f78bc45e16a1cd3f989829778f4104
+- filename: examples/dynamodb-counter/providers.tf
+  checksum: 6cbcb919629121ba2147cb7ef8f0a35e09622f01d242c27c61f5723b6a269649
+- filename: .github/workflows/ci.yml
+  checksum: 696ae37f2b1c8af103ab5a219043cd2771b793d3c0db7771a6b5bee9491bb681
 - filename: tests/scripts/quality-gates-run-in-a-fixed-order_test.rb
   checksum: e0932f7ab0162471ea49428975601ffdcc92f89424e0ebfe850858b5fc94f6bf
 - filename: tests/fixtures/trace/results/terraform/kms-key.jsonl
@@ -24,9 +42,9 @@ fileignoreconfig:
 - filename: policy/tests/ci-workflows-are-hardened_test.rego
   checksum: 61334d529c03bd95f44035ee43f2616eeb2fb6d19d23d181728fcd23f0809399
 - filename: openspec/changes/add-terraform-modules/design.md
-  checksum: 4cb9ac05d30b8c5bce03de6a7a017396b00ec15d5be09d7a5a6d138f7ffd5f83
+  checksum: 964318cd9cecdcfd8c25204dc56c0a08ed22a7ff8a32aa7facb7e54edd69999d
 - filename: openspec/changes/add-terraform-modules/tasks.md
-  checksum: c289eadd193db57f1d3e356a005cd1e715ab837b895dce87325c5ea4af27e095
+  checksum: 676b24c57f81f9774a266dac87a11899e08053ad5ba2d44164f88ae0c6d7cca0
 - filename: openspec/changes/add-terraform-modules/specs/dynamodb-counter-module/spec.md
   checksum: 4ce7777c2865bf2df0043dc79ce9165dd8df7bd6448b4e37f664d9247f567e3d
 - filename: openspec/changes/add-terraform-modules/specs/kms-key-module/spec.md

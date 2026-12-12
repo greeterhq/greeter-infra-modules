@@ -260,19 +260,19 @@ Post-implementation walk (task 3.5), against the implemented module and examples
 
 ### Checkov skips
 
-The two skips the SAM template records on `CanaryArtifactsBucket` were expected, but checkov 3.4.14 does not report them for the Terraform resources, so they are not written. The conditional rows are checks that may fire on the new resource types because the live resources have that shape; a skip is written only for a check that checkov 3.x actually reports in task 3.3, with the reason below. Any other failure is fixed in the module, or shown to the user with a reason before a skip is written.
+Five checks are skipped, each inline in `modules/observability/main.tf` as `#checkov:skip=<id>:<reason>` with the reason below. The first two bucket checks, CKV_AWS_18 and CKV_AWS_21, are the ones the SAM template already records for `CanaryArtifactsBucket`. CKV_AWS_300 fires locally. CKV_AWS_18, CKV_AWS_21, CKV_AWS_144 and CKV2_AWS_62 fire in CI (checkov 3.4.14 installed with pipx, on a fresh checkout) but not locally. Any other failure is fixed in the module, or shown to the user with a reason before a skip is written.
 
-| Check | Resource | Inline reason (`#checkov:skip=<id>:<reason>`) | Why |
+| Check | Resource | Inline reason | Where it fires |
 |---|---|---|---|
-| CKV_AWS_18 | `aws_s3_bucket.artifacts` | Access logging on a throwaway canary-artifacts bucket would need a second logging bucket; not worth it for monitoring artifacts that already expire after 30 days | Did not fire; no skip written. Recorded in the SAM template. |
-| CKV_AWS_21 | `aws_s3_bucket.artifacts` | Versioning disabled by design: canary artifacts are ephemeral (30-day lifecycle), and versioning only adds cost and clutter | Did not fire; no skip written. Recorded in the SAM template. |
-| CKV_AWS_300 | `aws_s3_bucket_lifecycle_configuration.artifacts` | The live rule has no abort-incomplete-multipart-upload action, and adding one would change the adopted bucket; the canary uploads small objects | Fired; skip written inline in `main.tf`. |
-| CKV2_AWS_62 | `aws_s3_bucket.artifacts` | No event notifications: nothing consumes artifact uploads | Did not fire; no skip written. |
-| CKV_AWS_144 | `aws_s3_bucket.artifacts` | No cross-region replication: artifacts are ephemeral, regenerated every 5 minutes and expire after 30 days | Did not fire; no skip written. |
-| CKV_AWS_290 | `aws_iam_role_policy.canary` | `cloudwatch:PutMetricData` and `s3:ListAllMyBuckets` support no resource types, so `"*"` is the narrowest resource; both are allowlisted in policy/iam.rego | Did not fire (passed); no skip written. |
-| CKV_AWS_355 | `aws_iam_role_policy.canary` | Same as CKV_AWS_290 | Did not fire (passed); no skip written. |
+| CKV_AWS_18 | `aws_s3_bucket.artifacts` | The adopted canary bucket has no access logging, and adding it would change the bucket at the Card 7 import | CI only |
+| CKV_AWS_21 | `aws_s3_bucket.artifacts` | The adopted canary bucket is unversioned and its artifacts expire after 30 days, so enabling versioning would change the bucket at the Card 7 import | CI only |
+| CKV_AWS_144 | `aws_s3_bucket.artifacts` | Canary artifacts are disposable and expire after 30 days, so no cross-region replica is needed | CI only |
+| CKV2_AWS_62 | `aws_s3_bucket.artifacts` | Nothing consumes events from the canary artifacts bucket | CI only |
+| CKV_AWS_300 | `aws_s3_bucket_lifecycle_configuration.artifacts` | The live rule has no abort-incomplete-multipart-upload action, and adding one would change the adopted bucket; the canary uploads small objects | Locally and in CI |
 
-Task 3.3 result (checkov 3.4.14, `checkov -d modules/observability --framework terraform --compact`): before the skip, 25 passed, 1 failed (CKV_AWS_300 on `aws_s3_bucket_lifecycle_configuration.artifacts`) and 0 skipped. With the inline skip: 25 passed, 0 failed, 1 skipped (CKV_AWS_300). No failure outside this table appeared.
+CKV_AWS_290 and CKV_AWS_355 on `aws_iam_role_policy.canary` were candidates (`cloudwatch:PutMetricData` and `s3:ListAllMyBuckets` support no resource types, so `"*"` is the narrowest resource, and both are allowlisted in policy/iam.rego). Both passed, so no skip was written.
+
+Task 3.3 result (checkov 3.4.14, `checkov -d modules/observability --framework terraform --compact`, run locally): before the skip, 25 passed, 1 failed (CKV_AWS_300 on `aws_s3_bucket_lifecycle_configuration.artifacts`) and 0 skipped. With the inline skip: 25 passed, 0 failed, 1 skipped (CKV_AWS_300). The four CI-only checks were added after CI reported them; they do not show in the local counts.
 
 ## Risks / Trade-offs
 

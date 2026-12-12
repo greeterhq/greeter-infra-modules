@@ -383,6 +383,10 @@ resource "aws_cloudwatch_dashboard" "slo" {
 # --- Canary artifacts bucket ----------------------------------------------------
 
 resource "aws_s3_bucket" "artifacts" {
+  #checkov:skip=CKV_AWS_18:The adopted canary bucket has no access logging, and adding it would change the bucket at the Card 7 import
+  #checkov:skip=CKV_AWS_21:The adopted canary bucket is unversioned and its artifacts expire after 30 days, so enabling versioning would change the bucket at the Card 7 import
+  #checkov:skip=CKV_AWS_144:Canary artifacts are disposable and expire after 30 days, so no cross-region replica is needed
+  #checkov:skip=CKV2_AWS_62:Nothing consumes events from the canary artifacts bucket
   bucket = var.bucket_name
 }
 

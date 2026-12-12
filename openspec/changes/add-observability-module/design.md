@@ -197,21 +197,29 @@ One file per requirement under `modules/observability/tests/`, named by the requ
 
 | File | Runs |
 |---|---|
-| `physical-names-are-inputs` | `names_are_applied_unchanged`, `empty_names_are_rejected`, `invalid_canary_names_are_rejected`, `window_alarm_names_that_would_break_a_composite_rule_are_rejected` |
+| `physical-names-are-inputs` | `names_are_applied_unchanged`, `empty_names_are_rejected`, `a_22_character_canary_name_is_rejected`, `a_canary_name_with_an_uppercase_letter_is_rejected`, `a_canary_name_with_a_space_is_rejected`, `window_alarm_names_that_would_break_a_composite_rule_are_rejected` |
 | `paging-topic-is-encrypted-and-email-is-optional` | `the_topic_is_encrypted_with_the_given_key`, `no_email_means_no_subscription`, `an_email_creates_one_subscription`, `the_email_address_is_sensitive` |
 | `api-alarms-notify-the-paging-topic` | `the_5xx_alarm_matches_the_template`, `the_latency_alarm_matches_the_template`, `thresholds_can_be_changed`, `both_alarms_notify_the_paging_topic_on_alarm_and_ok` |
 | `burn-rate-alarms-page-through-composite-alarms` | `window_alarms_read_the_request_metric_of_this_stack`, `default_windows_and_thresholds_match_the_template`, `burn_inputs_change_thresholds_and_periods`, `window_alarms_have_no_actions`, `composite_alarms_combine_each_pair_and_notify_the_paging_topic` |
 | `slo-dashboard-shows-the-four-slo-widgets` | `the_dashboard_is_named_after_the_stack`, `the_dashboard_body_matches_the_template`, `error_budget_and_latency_objective_come_from_inputs` |
-| `canary-artifacts-bucket-is-encrypted-private-and-expiring` | `the_bucket_is_encrypted_with_the_given_key`, `all_public_access_is_blocked`, `objects_expire_after_30_days_by_default`, `the_expiry_can_be_changed` |
+| `canary-artifacts-bucket-is-encrypted-private-and-expiring` | `the_bucket_is_encrypted_with_the_given_key`, `all_public_access_is_blocked`, `objects_expire_after_30_days_by_default`, `the_expiry_can_be_changed`, `a_zero_day_expiry_is_rejected` |
 | `canary-role-has-least-privilege-access` | `only_lambda_can_assume_the_role`, `the_policy_matches_the_template`, `the_plan_passes_the_iam_policy_rule` |
 | `health-canary-runs-the-packaged-script-on-a-schedule` | `canary_defaults_match_the_template`, `canary_inputs_are_applied`, `the_canary_runs_the_packaged_script`, `the_base_url_comes_from_the_api_endpoint`, `the_success_alarm_treats_missing_data_as_breaching` |
 | `region-account-and-stack-are-validated-and-outputs-are-exposed` | `an_invalid_region_is_rejected`, `an_invalid_account_id_is_rejected`, `an_invalid_stack_name_is_rejected`, `outputs_expose_the_topic_canary_dashboard_and_alarms` |
 
-36 runs, one per scenario. `the_email_address_is_sensitive` asserts `issensitive(var.alarm_email)`. Computed attributes (`aws_sns_topic.paging.arn` and `aws_iam_role.canary.arn`) are set with run-level `override_resource` blocks with `override_during = plan` in the runs that assert them, as `lambda-http-api` does. Alarm actions, the composite rules and the canary's artifact location are built from known inputs or from the topic ARN. Validation runs use `expect_failures`; the burn threshold assertions compare with a tolerance (`abs(threshold - 0.0144) < 1e-12`), since a product of two decimal literals need not print as the literal. Policy assertions compare `jsondecode()` of the planned document with the expected object. The error message text of a validation cannot be asserted in a `terraform test`; its wording is checked in review against D1.
+39 runs, one per scenario. `the_email_address_is_sensitive` asserts `issensitive(var.alarm_email)`. Computed attributes (`aws_sns_topic.paging.arn` and `aws_iam_role.canary.arn`) are set with run-level `override_resource` blocks with `override_during = plan` in the runs that assert them, as `lambda-http-api` does. Alarm actions, the composite rules and the canary's artifact location are built from known inputs or from the topic ARN. Validation runs use `expect_failures`; the burn threshold assertions compare with a tolerance (`abs(threshold - 0.0144) < 1e-12`), since a product of two decimal literals need not print as the literal. Policy assertions compare `jsondecode()` of the planned document with the expected object. The error message text of a validation cannot be asserted in a `terraform test`; its wording is checked in review against D1.
 
 `the_plan_passes_the_iam_policy_rule` asserts the two properties of `policy/iam.rego` that the module controls (no `*` in an action; `"*"` as resource only with the allowlisted actions). The rule itself runs on `examples/observability`'s plan in `bin/check` and in task 3.1.
 
 Fixtures, under `modules/observability/tests/fixtures/`: `canary-script.js` and `slo-dashboard-body.json` (D4, D6), both generated from the inventory.
+
+### D9. Canary code at the Card 7 import
+
+AWS does not return a canary's code, so the provider cannot read `zip_file` back, and after the import the state holds no value for it. At the Card 7 import the plan therefore shows one in-place update of `HealthCanary`: the module's zip is uploaded as the canary's code, and `start_canary` is set on a canary that is already running. This update is accepted. It re-uploads the same script and changes nothing else; the zero-change goal holds for every other resource.
+
+The module SHALL NOT use `lifecycle { ignore_changes }` on `zip_file`, or on a source-hash argument if the provider has one (task 2.4 checks), to hide the update. Ignoring them would stop a change to `canary/index.js` from ever deploying through Terraform, and the plan would then show a canary that no longer matches its code. The hash in the zip file name (D6) stays, so a changed script changes the path and shows as an update.
+
+Alternative considered: `ignore_changes = [zip_file]`, which gives a zero-change import plan. Rejected for the reason above.
 
 ## Security considerations
 
@@ -268,7 +276,7 @@ Task 3.3 records which conditional rows fired and the pass, fail and skip counts
 
 ## Risks / Trade-offs
 
-- [`aws_synthetics_canary` does not read `zip_file` or `start_canary` back from AWS] → After import, Card 7's plan likely shows one in-place update of the canary (the same script uploaded again; `start_canary` set to true on a running canary). The goal of zero changes cannot be met for the canary from the module alone. The alternative, `lifecycle { ignore_changes = [zip_file] }`, would stop script changes from ever deploying, so it is not used. The user should confirm which to accept; see Open Questions.
+- [`aws_synthetics_canary` does not read `zip_file` or `start_canary` back from AWS] → Accepted, see D9: after import, Card 7's plan shows one in-place update of the canary. The module does not hide it.
 - [The inventory does not record the canary's other computed fields (retention periods, `artifact_s3_location` trailing slash, active tracing, memory)] → They are left to provider defaults, which equal the CloudFormation defaults. Card 7's plan confirms.
 - [`14.4 * 0.001` is not guaranteed to print as `0.0144`] → The provider converts the number to a float64; the tests use a tolerance. If the real plan shows a different last digit, the fix is to round the product to six decimals, which keeps all four default thresholds exact.
 - [The live topic key is assumed to be the bare key ID from `Ref`] → If the live topic holds the ARN, Card 7 shows one in-place update; the fix is to pass `var.kms_key_arn` unchanged. Not knowable from the inventory.
@@ -280,7 +288,3 @@ Task 3.3 records which conditional rows fired and the pass, fail and skip counts
 ## Migration Plan
 
 New repository content only; nothing is deployed. Rollback is reverting the commit.
-
-## Open Questions
-
-- Does Card 7 accept one in-place update of `HealthCanary` after import (re-uploaded script, `start_canary`), or does it want `ignore_changes` on `zip_file` and the loss of script deployment through Terraform? The module as designed takes the first. Changing to the second is one lifecycle line and does not change the specs or the tasks.

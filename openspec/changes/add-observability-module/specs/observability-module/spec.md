@@ -16,9 +16,17 @@ The module SHALL take every physical name as an input and apply it unchanged: `t
 - **WHEN** the module is planned with each of `topic_name`, `bucket_name`, `canary_role_name`, `canary_name`, `dashboard_name` and the nine alarm name inputs set to `""`
 - **THEN** the plan fails validation of each of those fourteen inputs
 
-#### Scenario: Invalid canary names are rejected
-- **WHEN** the module is planned with `canary_name` `greeter-http-stage-canary-abc` (more than 21 characters), then `Greeter-Http`, then `greeter http`
-- **THEN** each plan fails validation of `canary_name`, and `greeter-http-stage` (18 characters) is accepted
+#### Scenario: A 22-character canary name is rejected
+- **WHEN** the module is planned with `canary_name` `greeter-http-stage-abc` (22 characters)
+- **THEN** the plan fails validation of `canary_name`
+
+#### Scenario: A canary name with an uppercase letter is rejected
+- **WHEN** the module is planned with `canary_name` `Greeter-http`
+- **THEN** the plan fails validation of `canary_name`
+
+#### Scenario: A canary name with a space is rejected
+- **WHEN** the module is planned with `canary_name` `greeter http`
+- **THEN** the plan fails validation of `canary_name`
 
 #### Scenario: Window alarm names that would break a composite rule are rejected
 - **WHEN** the module is planned with each of `fast_burn_long_alarm_name`, `fast_burn_short_alarm_name`, `slow_burn_long_alarm_name` and `slow_burn_short_alarm_name` set to `a") OR ALARM("b`
@@ -116,8 +124,12 @@ The canary artifacts bucket SHALL always be encrypted with `kms_key_arn` using S
 - **THEN** the bucket has one enabled lifecycle rule `expire-canary-artifacts` that expires objects after 30 days
 
 #### Scenario: The expiry can be changed
-- **WHEN** the module is planned with `artifact_expiration_days` 7, then 0
-- **THEN** the first plan has an expiry of 7 days and the second fails validation of `artifact_expiration_days`
+- **WHEN** the module is planned with `artifact_expiration_days` 7
+- **THEN** the lifecycle rule expires objects after 7 days
+
+#### Scenario: A zero-day expiry is rejected
+- **WHEN** the module is planned with `artifact_expiration_days` 0
+- **THEN** the plan fails validation of `artifact_expiration_days`
 
 ### Requirement: Canary role has least-privilege access
 The canary role SHALL trust `lambda.amazonaws.com` only. Its policy SHALL allow `s3:PutObject`, `s3:GetObject` and `s3:GetBucketLocation` on the bucket, `s3:ListAllMyBuckets` and `cloudwatch:PutMetricData` on `*`, log writes only to `/aws/lambda/cwsyn-*` in this region and account, and `kms:GenerateDataKey` and `kms:Decrypt` on `kms_key_arn`.

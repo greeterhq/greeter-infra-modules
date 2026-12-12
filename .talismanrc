@@ -1,4 +1,6 @@
 fileignoreconfig:
+- filename: openspec/specs/lambda-http-api-module/spec.md
+  checksum: 16766e1ce12d5471504f3239cc55470d332d6ede9bb15940a88baa6b14649655
 - filename: modules/lambda-http-api/README.md
   checksum: 94fbcff117b9dbf14fa0b7bcc6b4421e3d06c03cfdfd68ef08a868cfe7db204f
 - filename: modules/lambda-http-api/variables.tf

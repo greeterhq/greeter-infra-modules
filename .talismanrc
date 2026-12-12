@@ -1,4 +1,6 @@
 fileignoreconfig:
+- filename: openspec/specs/observability-module/spec.md
+  checksum: 52a489f6b764e7a156f94fb7670c74af468328355519b629b48c9a60f7f6e771
 - filename: modules/observability/main.tf
   checksum: 77726a474a52718323834224c12db3114d2745d01922ae5b73ca4c2a09ad7529
 - filename: modules/observability/README.md

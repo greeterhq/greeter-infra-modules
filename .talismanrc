@@ -1,10 +1,26 @@
 fileignoreconfig:
+- filename: modules/lambda-http-api/tests/region-account-tags-and-outputs.tftest.hcl
+  checksum: 938635f0946b36633e2a37d3ff9165df41962a72b3c4c81b6aacf312768d0bf9
+- filename: modules/lambda-http-api/tests/http-api-routes-and-default-stage.tftest.hcl
+  checksum: 25140b303e59d9853a0e15c0b76e5436881bdbfb002a39a6c43ef2f042d7ef7e
+- filename: modules/lambda-http-api/tests/physical-names-are-inputs.tftest.hcl
+  checksum: 03530b4a26d16168e9555f879148968e58b2e8f854ebe4debd34dd3e79d17ec1
+- filename: modules/lambda-http-api/tests/function-configuration-with-active-tracing.tftest.hcl
+  checksum: 9153608eed43d9f5fd3273a9a4dd08e1e0dea5f0547032b6591f08cde8d2817a
+- filename: modules/lambda-http-api/tests/invoke-permission-scoped-to-this-api.tftest.hcl
+  checksum: 970774ee0f8cb3c33a051c06548f7bd3fa14ff104fb1f7d80beac8af34adf6a7
+- filename: modules/lambda-http-api/tests/execution-role-with-least-privilege-policies.tftest.hcl
+  checksum: 352cf069cd3b704597b877ecb1b1b8f228b3ec678e4592f883981b22e40427b2
+- filename: modules/lambda-http-api/tests/encrypted-log-groups-with-validated-retention.tftest.hcl
+  checksum: 3a1fbc649ad3254b9aa5630cbed625c2aad290f8c7d8dae768e69e2a2758a6cb
+- filename: modules/lambda-http-api/tests/environment-variables-are-encrypted-with-the-given-key.tftest.hcl
+  checksum: 1fb7b5a7f46aa7176a8990c571d8d1386c69141d33ecfcac93e65ad10b2dcafa
 - filename: openspec/changes/add-lambda-http-api-module/design.md
   checksum: 6b6dae59242855c48c7836c99a832881ad02cd76504dd8af5433c2c4d61e49a0
 - filename: openspec/changes/add-lambda-http-api-module/specs/lambda-http-api-module/spec.md
   checksum: 434a22c1e0a4a64273d7ea05cf00a8d89b85d2024c8fb9989d38c1381f4bf490
 - filename: openspec/changes/add-lambda-http-api-module/tasks.md
-  checksum: 6b24dfa302fe5a26fd100f7f39ab5d000f215f01cd02df3d3c39476c077fdce0
+  checksum: 78db70450521f4347a3386fec4b3ec60910d21778748eae2643d93e2455f912b
 - filename: openspec/specs/dynamodb-counter-module/spec.md
   checksum: 320348b2b29c2fc71a3ebdee9ee45ba31372f2fc35288cbd6832ae3e0f1a2fb6
 - filename: openspec/specs/kms-key-module/spec.md

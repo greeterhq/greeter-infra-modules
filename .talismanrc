@@ -1,4 +1,10 @@
 fileignoreconfig:
+- filename: openspec/changes/add-lambda-http-api-module/design.md
+  checksum: 6b6dae59242855c48c7836c99a832881ad02cd76504dd8af5433c2c4d61e49a0
+- filename: openspec/changes/add-lambda-http-api-module/specs/lambda-http-api-module/spec.md
+  checksum: 434a22c1e0a4a64273d7ea05cf00a8d89b85d2024c8fb9989d38c1381f4bf490
+- filename: openspec/changes/add-lambda-http-api-module/tasks.md
+  checksum: 6b24dfa302fe5a26fd100f7f39ab5d000f215f01cd02df3d3c39476c077fdce0
 - filename: openspec/specs/dynamodb-counter-module/spec.md
   checksum: 320348b2b29c2fc71a3ebdee9ee45ba31372f2fc35288cbd6832ae3e0f1a2fb6
 - filename: openspec/specs/kms-key-module/spec.md

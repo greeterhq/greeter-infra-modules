@@ -212,6 +212,8 @@ The AWS provider reads `filename` only when it creates or updates the function, 
 | S16 | Input reflection, error leakage (base checklist) | The handler is not in this repo; the module sets no gateway responses. | Not applicable. |
 | S17 | Wave 1: traffic to a deployed stage, tokens, pinned actions, event payloads | This change adds no tooling, tokens, actions or workflow inputs. | Not applicable. |
 
+Post-implementation walk (task 3.7), against the implemented module and example: S2 is closed by the second `managed_policy_arns` validation (task 3.1), S10 by the `$context` allowlist validation on `access_log_format` (task 3.2) and S15 by the `environment_variables` description (task 3.3); their tests pass. S1 and S7 are confirmed by `plan_iam` and `hcl_literals` (tasks 3.5 and 3.6), and S9 by checkov (task 3.4: every skip is inline and in the table below). The other rows are unchanged, and no new finding appeared.
+
 ### Checkov skips
 
 The three skips the SAM template records on `GreeterFunction` are expected. The others below are checks that apply to the new resource types and that the live resources fail by design; each is justified here. Task 3.4 runs checkov 3.4.14 on the implemented module and confirms which of these fire. A skip that does not fire is not added. Any failure not in this table is fixed in the module, or added here with a reason and shown to the user, before a skip is written.
@@ -224,7 +226,9 @@ The three skips the SAM template records on `GreeterFunction` are expected. The 
 | CKV_AWS_272 | `aws_lambda_function.this` | No code signing: the live function has no code-signing config and the SAM build produces unsigned packages | Adding a code-signing config needs a Signer profile and a signed-artifact pipeline that do not exist, and would change the live function on import. Expected to fire; the template predates the Terraform check. |
 | CKV_AWS_338 | `aws_cloudwatch_log_group.function`, `aws_cloudwatch_log_group.access` | 14-day retention matches the live log groups; the logs hold request metadata, not records that need a year's retention | Default 14 is the live value. A caller can raise `retention_in_days`, but checkov reads the default. Expected to fire on both groups. |
 | CKV_AWS_309 | `aws_apigatewayv2_route.this` | Public greeting endpoint: the live route has no authorizer, and abuse is limited by stage throttling | Adding an authorizer changes the API contract for every client. Expected to fire. |
-| CKV_AWS_290 | `aws_iam_role_policy.tracing` | X-Ray write actions support no resource types, so Resource "*" is the narrowest possible; accepted in the template and allowlisted in policy/iam.rego | May fire because the X-Ray actions are writes with `Resource "*"`. Skip only if it does. |
+| CKV_AWS_290 | `aws_iam_role_policy.tracing` | X-Ray write actions support no resource types, so Resource "*" is the narrowest possible; accepted in the template and allowlisted in policy/iam.rego | May fire because the X-Ray actions are writes with `Resource "*"`. Skip only if it does. Task 3.4: did not fire (passed on `aws_iam_role_policy.tracing`), so no skip was added. |
+
+Task 3.4 result (checkov 3.4.14, `checkov -d modules/lambda-http-api --framework terraform --compact`): before the conditional skips, 32 passed, 4 failed (CKV_AWS_338 on both log groups, CKV_AWS_272, CKV_AWS_309) and 3 skipped (CKV_AWS_115, 116, 117). With the inline skips for the checks that fired: 32 passed, 0 failed, 7 skipped (CKV_AWS_115, CKV_AWS_116, CKV_AWS_117, CKV_AWS_272, CKV_AWS_338 twice, CKV_AWS_309). No failure outside this table appeared.
 
 ## Risks / Trade-offs
 

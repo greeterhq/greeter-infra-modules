@@ -7,3 +7,6 @@ crash.log
 tmp/
 .infracost/
 .DS_Store
+
+# Canary zip built by modules/observability (data.archive_file)
+.canary-*.zip

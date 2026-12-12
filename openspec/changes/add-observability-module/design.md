@@ -77,7 +77,7 @@ Error messages describe formats in words and never contain a region name or a 12
 
 Alarm outputs and name inputs correspond one to one: each alarm name input is applied as the alarm's `alarm_name`, and the module outputs `http_5xx_alarm_name`, `http_latency_p95_alarm_name`, and so on under the same names, read from the planned resources, plus `topic_arn`, `canary_name` and `dashboard_name`.
 
-Fixed values (no input): the namespace `greeterHQ/greeter-http` and the dimension value `Service = greeter-http`; the `Synthetic = false` and `Outcome = server_error` dimensions; alarm periods and evaluation counts of the API and canary alarms (60, 5, 5, 300 and 1); `treat_missing_data` of each alarm; the burn alarms' `evaluation_periods = 1` and `datapoints_to_alarm = 1`; the canary's `index.handler`, run timeout 60 and `start_canary = true`; the artifact prefix `canary`; the lifecycle rule ID `expire-canary-artifacts`. The topic's key, the bucket's SSE-KMS and public access block, and the canary's `kms_key_arn` use are literals or the required `kms_key_arn`, with no input that turns them off.
+Fixed values (no input): the namespace `greeterHQ/greeter-http` and the dimension value `Service = greeter-http`; the `Synthetic = false` and `Outcome = server_error` dimensions; alarm periods and evaluation counts of the API and canary alarms (60, 5, 5, 300 and 1); `treat_missing_data` of each alarm; the burn alarms' `evaluation_periods = 1` and `datapoints_to_alarm = 1`; the canary's `index.handler`, run timeout 60 and `start_canary = true`; the artifact prefix `canary`; the lifecycle rule ID `expire-canary-artifacts`. The topic's key and the bucket's SSE-KMS and public access block are literals or the required `kms_key_arn`, with no input that turns them off.
 
 Derived values:
 - Burn threshold = `rate * error_budget`.
@@ -256,23 +256,23 @@ Alternative considered: `ignore_changes = [zip_file]`, which gives a zero-change
 | S18 | Key policy scope | The key policy in `kms-key` lets `cloudwatch.amazonaws.com` call `kms:Decrypt` and `kms:GenerateDataKey*` on the key with no `aws:SourceAccount` or `aws:SourceArn` condition, so a CloudWatch alarm in another account could use the key if the topic allowed it. Alarm delivery to this topic needs that statement. | Accepted here: `kms-key` is outside this change and matches the live key policy. Recorded for a change after Card 7. |
 | S19 | Canary load and trust | `schedule_expression` accepts any `rate()` or `cron()`, so a caller could run the canary every minute against a stage. The role's trust lets any Lambda execution in the account use it only with `iam:PassRole`, which this module does not grant. The bucket has no policy requiring TLS; adding one would change the adopted bucket. | Accepted: default route throttling (25 requests per second) is far above one canary run per minute, and the trust and bucket match the live resources. |
 
-Post-implementation walk (task 3.5): compare this table with the implemented module and example; no finding is expected to change.
+Post-implementation walk (task 3.5), against the implemented module and examples: S15 is closed by the `"` and `\` validation on the four window alarm names (task 3.6) and S16 by `sensitive = true` on `alarm_email` with `nonsensitive()` on the subscription `count` (task 3.7); both tests pass, and a plan with an email prints `(sensitive value)` for the endpoint. S1 and S6 are confirmed by `plan_iam` (the canary role policy is a known string in the `examples/observability` plan, 2 tests passed) and `hcl_literals` (task 3.1, 3.2); S8 by checkov (task 3.3). S5 holds: the topic key, the bucket's SSE-KMS and its public access block are read from no variable except `kms_key_arn`, and `data "archive_file"` is the only data source (task 3.4). The other rows are unchanged and no new finding appeared. S9 stands: the canary script sends `x-greeter-synthetic: true`, and the live prod stack runs it against prod.
 
 ### Checkov skips
 
-The two skips the SAM template records on `CanaryArtifactsBucket` are expected. The conditional rows are checks that may fire on the new resource types because the live resources have that shape; a skip is written only for a check that checkov 3.x actually reports in task 3.3, with the reason below. Any other failure is fixed in the module, or shown to the user with a reason before a skip is written.
+The two skips the SAM template records on `CanaryArtifactsBucket` were expected, but checkov 3.4.14 does not report them for the Terraform resources, so they are not written. The conditional rows are checks that may fire on the new resource types because the live resources have that shape; a skip is written only for a check that checkov 3.x actually reports in task 3.3, with the reason below. Any other failure is fixed in the module, or shown to the user with a reason before a skip is written.
 
 | Check | Resource | Inline reason (`#checkov:skip=<id>:<reason>`) | Why |
 |---|---|---|---|
-| CKV_AWS_18 | `aws_s3_bucket.artifacts` | Access logging on a throwaway canary-artifacts bucket would need a second logging bucket; not worth it for monitoring artifacts that already expire after 30 days | Expected; recorded in the SAM template. |
-| CKV_AWS_21 | `aws_s3_bucket.artifacts` | Versioning disabled by design: canary artifacts are ephemeral (30-day lifecycle), and versioning only adds cost and clutter | Expected; recorded in the SAM template. |
-| CKV_AWS_300 | `aws_s3_bucket_lifecycle_configuration.artifacts` | The live rule has no abort-incomplete-multipart-upload action, and adding one would change the adopted bucket; the canary uploads small objects | Conditional. |
-| CKV2_AWS_62 | `aws_s3_bucket.artifacts` | No event notifications: nothing consumes artifact uploads | Conditional. |
-| CKV_AWS_144 | `aws_s3_bucket.artifacts` | No cross-region replication: artifacts are ephemeral, regenerated every 5 minutes and expire after 30 days | Conditional. |
-| CKV_AWS_290 | `aws_iam_role_policy.canary` | `cloudwatch:PutMetricData` and `s3:ListAllMyBuckets` support no resource types, so `"*"` is the narrowest resource; both are allowlisted in policy/iam.rego | Conditional. |
-| CKV_AWS_355 | `aws_iam_role_policy.canary` | Same as CKV_AWS_290 | Conditional. |
+| CKV_AWS_18 | `aws_s3_bucket.artifacts` | Access logging on a throwaway canary-artifacts bucket would need a second logging bucket; not worth it for monitoring artifacts that already expire after 30 days | Did not fire; no skip written. Recorded in the SAM template. |
+| CKV_AWS_21 | `aws_s3_bucket.artifacts` | Versioning disabled by design: canary artifacts are ephemeral (30-day lifecycle), and versioning only adds cost and clutter | Did not fire; no skip written. Recorded in the SAM template. |
+| CKV_AWS_300 | `aws_s3_bucket_lifecycle_configuration.artifacts` | The live rule has no abort-incomplete-multipart-upload action, and adding one would change the adopted bucket; the canary uploads small objects | Fired; skip written inline in `main.tf`. |
+| CKV2_AWS_62 | `aws_s3_bucket.artifacts` | No event notifications: nothing consumes artifact uploads | Did not fire; no skip written. |
+| CKV_AWS_144 | `aws_s3_bucket.artifacts` | No cross-region replication: artifacts are ephemeral, regenerated every 5 minutes and expire after 30 days | Did not fire; no skip written. |
+| CKV_AWS_290 | `aws_iam_role_policy.canary` | `cloudwatch:PutMetricData` and `s3:ListAllMyBuckets` support no resource types, so `"*"` is the narrowest resource; both are allowlisted in policy/iam.rego | Did not fire (passed); no skip written. |
+| CKV_AWS_355 | `aws_iam_role_policy.canary` | Same as CKV_AWS_290 | Did not fire (passed); no skip written. |
 
-Task 3.3 records which conditional rows fired and the pass, fail and skip counts here, in the way `add-lambda-http-api-module`'s design did.
+Task 3.3 result (checkov 3.4.14, `checkov -d modules/observability --framework terraform --compact`): before the skip, 25 passed, 1 failed (CKV_AWS_300 on `aws_s3_bucket_lifecycle_configuration.artifacts`) and 0 skipped. With the inline skip: 25 passed, 0 failed, 1 skipped (CKV_AWS_300). No failure outside this table appeared.
 
 ## Risks / Trade-offs
 

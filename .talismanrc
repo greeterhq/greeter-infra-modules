@@ -1,4 +1,12 @@
 fileignoreconfig:
+- filename: openspec/changes/add-observability-module/design.md
+  checksum: 7c444b945cec1421e2e5c5f30b480b3420a968eaba2ba7a787767945ed95549b
+- filename: openspec/changes/add-observability-module/specs/observability-module/spec.md
+  checksum: e10fb3eb4a2c4dd8b23ee0c50bc8b433967f2ab3367693eb0927d001a72eb208
+- filename: openspec/changes/add-observability-module/tasks.md
+  checksum: 7a8dc23f39303e31d813f9071bd2e864357a532c8ad8b4c4449e5901f1f3a143
+- filename: openspec/changes/add-observability-module/proposal.md
+  checksum: 3d519f3be0381e7ac67aa85eba03de20f6a1fbff37fca393cadfbf6a7e054630
 - filename: openspec/specs/lambda-http-api-module/spec.md
   checksum: 16766e1ce12d5471504f3239cc55470d332d6ede9bb15940a88baa6b14649655
 - filename: modules/lambda-http-api/README.md

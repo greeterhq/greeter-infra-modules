@@ -1,4 +1,36 @@
 fileignoreconfig:
+- filename: modules/lambda-http-api/README.md
+  checksum: 94fbcff117b9dbf14fa0b7bcc6b4421e3d06c03cfdfd68ef08a868cfe7db204f
+- filename: modules/lambda-http-api/variables.tf
+  checksum: cddf720d7a79acb3d68c577ffa04248f1855909d9165f9849228dd6caac5e3ba
+- filename: modules/lambda-http-api/main.tf
+  checksum: 9d2f61e6952d8c2cc81932218a90e4a0032888457e735652a5436e64b1d4c563
+- filename: examples/lambda-http-api/main.tf
+  checksum: 8f27793672468602bb8245b6aded94adb406e13c4f04cfbe89eb2d05507119e8
+- filename: examples/lambda-http-api/providers.tf
+  checksum: d1313991b4788848fb1d9dad957c19822f8d2c13179a09eb48d076c2968c7f3e
+- filename: modules/lambda-http-api/tests/region-account-tags-and-outputs.tftest.hcl
+  checksum: 938635f0946b36633e2a37d3ff9165df41962a72b3c4c81b6aacf312768d0bf9
+- filename: modules/lambda-http-api/tests/http-api-routes-and-default-stage.tftest.hcl
+  checksum: 25140b303e59d9853a0e15c0b76e5436881bdbfb002a39a6c43ef2f042d7ef7e
+- filename: modules/lambda-http-api/tests/physical-names-are-inputs.tftest.hcl
+  checksum: 03530b4a26d16168e9555f879148968e58b2e8f854ebe4debd34dd3e79d17ec1
+- filename: modules/lambda-http-api/tests/function-configuration-with-active-tracing.tftest.hcl
+  checksum: 9153608eed43d9f5fd3273a9a4dd08e1e0dea5f0547032b6591f08cde8d2817a
+- filename: modules/lambda-http-api/tests/invoke-permission-scoped-to-this-api.tftest.hcl
+  checksum: 970774ee0f8cb3c33a051c06548f7bd3fa14ff104fb1f7d80beac8af34adf6a7
+- filename: modules/lambda-http-api/tests/execution-role-with-least-privilege-policies.tftest.hcl
+  checksum: 352cf069cd3b704597b877ecb1b1b8f228b3ec678e4592f883981b22e40427b2
+- filename: modules/lambda-http-api/tests/encrypted-log-groups-with-validated-retention.tftest.hcl
+  checksum: 3a1fbc649ad3254b9aa5630cbed625c2aad290f8c7d8dae768e69e2a2758a6cb
+- filename: modules/lambda-http-api/tests/environment-variables-are-encrypted-with-the-given-key.tftest.hcl
+  checksum: 1fb7b5a7f46aa7176a8990c571d8d1386c69141d33ecfcac93e65ad10b2dcafa
+- filename: openspec/changes/add-lambda-http-api-module/design.md
+  checksum: 761a3355a331a4eac98ab343c31b577eebb52acb07ce70fd3a121141354b7abc
+- filename: openspec/changes/add-lambda-http-api-module/specs/lambda-http-api-module/spec.md
+  checksum: 434a22c1e0a4a64273d7ea05cf00a8d89b85d2024c8fb9989d38c1381f4bf490
+- filename: openspec/changes/add-lambda-http-api-module/tasks.md
+  checksum: 3b29116c3541252c6ca55da8c3aa27c5a5c1e3463a765d7952211455dbcf3594
 - filename: openspec/specs/dynamodb-counter-module/spec.md
   checksum: 320348b2b29c2fc71a3ebdee9ee45ba31372f2fc35288cbd6832ae3e0f1a2fb6
 - filename: openspec/specs/kms-key-module/spec.md

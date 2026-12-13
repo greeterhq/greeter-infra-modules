@@ -1,0 +1,17 @@
+{
+    "RoleName": "greeter-http-slo-report",
+    "PolicyName": "greeter-http-slo-report",
+    "PolicyDocument": {
+        "Version": "2012-10-17",
+        "Statement": [
+            {
+                "Sid": "ReadSloMetrics",
+                "Effect": "Allow",
+                "Action": [
+                    "cloudwatch:GetMetricData"
+                ],
+                "Resource": "*"
+            }
+        ]
+    }
+}

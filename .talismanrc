@@ -1,10 +1,18 @@
 fileignoreconfig:
+- filename: policy/tests/cost-workflow-comments-on-pull-requests_test.rego
+  checksum: 345acffe0ac259b1d8773dbb3b19678cbc53450836c7fe888ee82e83e60aedf1
+- filename: policy/tests/infracost-action-is-pinned-and-token-is-scoped_test.rego
+  checksum: 4b18d3e6b39537eb33027325df5ac4d8dc7e3b569824a33d2a62fb7a8d857d51
+- filename: policy/tests/cost-job-skips-without-a-token_test.rego
+  checksum: ab9ff9eb95a56bbd8434cdc69033385a4c00268ee614619a533c78120a34b719
+- filename: policy/tests/cost-job-has-least-privilege_test.rego
+  checksum: e47e80437135ea349fc8ef9fce729c57b5c1800afbec15760a860c70660b93a1
 - filename: openspec/changes/add-cost-estimates/specs/module-quality-gates/spec.md
   checksum: 34513b86a0f75e277047125d9d805287628b12e60b4430e4f6e5245ddfeafeea
 - filename: openspec/changes/add-cost-estimates/proposal.md
   checksum: cc05c9db9823c3f6f39d0cc221142fd8b2272466a402d4e3d7c0129fdc34e6d4
 - filename: openspec/changes/add-cost-estimates/tasks.md
-  checksum: d440775bd8587b7f1e7f144b14b52490925666a0acf8df7893646f72d537002b
+  checksum: 12d56ab9454c17638167e4aa052b5c3540f65e3db51d11cbfafe94c0c8703d3b
 - filename: openspec/changes/add-cost-estimates/design.md
   checksum: 1dd3f52d253ae6ea78a9b7552c3855a2b34ebb57bb5c3e8e79cbf0a90558dd11
 - filename: openspec/changes/add-cost-estimates/specs/cost-estimates/spec.md
@@ -152,7 +160,7 @@ fileignoreconfig:
 - filename: tests/fixtures/workflows/major-tag-comment.yml
   checksum: 72f97b431d2767a5e08c6ae0fae418f948a36267939a816f0500ed825df49bae
 - filename: policy/tests/ci-has-no-aws-access_test.rego
-  checksum: 88c916cc48dbeeedd32fda4249b17981c3507cd2c392c67f39822073b23f6462
+  checksum: 3692e18faac3600173c086f5a287046f2923fffa7549ec926c5e3d16f1e88abc
 - filename: policy/tests/ci-workflows-are-hardened_test.rego
   checksum: 61334d529c03bd95f44035ee43f2616eeb2fb6d19d23d181728fcd23f0809399
 - filename: openspec/changes/add-terraform-modules/design.md

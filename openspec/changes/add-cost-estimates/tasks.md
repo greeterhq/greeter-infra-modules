@@ -2,14 +2,14 @@
 
 Each file starts as red for the right reason (the rule or `cost.yml` does not exist yet, so an `assert`/`deny` expectation fails), never a syntax error. Test names are `test_<scenario_slug_with_underscores>`. Do not edit existing tests to make them pass; new tests go in new files, except the two new scenarios of the modified requirement.
 
-- [ ] 1.1 `policy/tests/cost-workflow-comments-on-pull-requests_test.rego`: `test_workflow_triggers_on_pull_request_events`, `test_base_and_head_are_checked_out_side_by_side`, `test_checkouts_are_skipped_on_close`, `test_diff_compares_base_and_head`, `test_diff_still_runs_when_the_pull_request_is_closed`
-- [ ] 1.2 `policy/tests/cost-job-has-least-privilege_test.rego`: `test_cost_job_permissions_are_exact`, `test_other_jobs_cannot_write_pull_requests`, `test_cost_job_has_no_aws_access`
-- [ ] 1.3 `policy/tests/cost-job-skips-without-a-token_test.rego`: `test_empty_token_writes_a_notice_and_skips_the_diff`, `test_diff_step_is_gated_on_the_token_check`
-- [ ] 1.4 `policy/tests/infracost-action-is-pinned-and-token-is-scoped_test.rego`: `test_action_is_pinned_by_sha_and_image_digest`, `test_token_reaches_the_action_through_api_key`, `test_token_in_a_job_level_env_is_denied`, `test_legacy_setup_action_is_denied`
-- [ ] 1.5 Append to `policy/tests/ci-has-no-aws-access_test.rego`: `test_infracost_token_in_the_cost_job_is_allowed`, `test_infracost_token_outside_the_cost_job_is_denied`
-- [ ] 1.6 Security tests (S1 to S6), in the same files as their requirement: in `cost-job-has-least-privilege_test.rego` add `test_cost_job_has_a_timeout`, `test_pull_request_target_trigger_is_denied`, `test_expressions_in_run_scripts_are_denied`; in `infracost-action-is-pinned-and-token-is-scoped_test.rego` add `test_bulk_secret_access_is_denied` (cover `secrets: inherit`, `secrets['X']` and `toJSON(secrets)`) and `test_token_in_any_other_place_is_denied` (S6)
-- [ ] 1.7 In `ci-has-no-aws-access_test.rego`, make the token-outside-the-cost-job test also cover a job named `Cost estimate` in a workflow other than `cost.yml` (S2)
-- [ ] 1.8 Run `conftest verify --policy policy` and show each new test failing for the right reason
+- [x] 1.1 `policy/tests/cost-workflow-comments-on-pull-requests_test.rego`: `test_workflow_triggers_on_pull_request_events`, `test_base_and_head_are_checked_out_side_by_side`, `test_checkouts_are_skipped_on_close`, `test_diff_compares_base_and_head`, `test_diff_still_runs_when_the_pull_request_is_closed`
+- [x] 1.2 `policy/tests/cost-job-has-least-privilege_test.rego`: `test_cost_job_permissions_are_exact`, `test_other_jobs_cannot_write_pull_requests`, `test_cost_job_has_no_aws_access`
+- [x] 1.3 `policy/tests/cost-job-skips-without-a-token_test.rego`: `test_empty_token_writes_a_notice_and_skips_the_diff`, `test_diff_step_is_gated_on_the_token_check`
+- [x] 1.4 `policy/tests/infracost-action-is-pinned-and-token-is-scoped_test.rego`: `test_action_is_pinned_by_sha_and_image_digest`, `test_token_reaches_the_action_through_api_key`, `test_token_in_a_job_level_env_is_denied`, `test_legacy_setup_action_is_denied`
+- [x] 1.5 Append to `policy/tests/ci-has-no-aws-access_test.rego`: `test_infracost_token_in_the_cost_job_is_allowed`, `test_infracost_token_outside_the_cost_job_is_denied`
+- [x] 1.6 Security tests (S1 to S6), in the same files as their requirement: in `cost-job-has-least-privilege_test.rego` add `test_cost_job_has_a_timeout`, `test_pull_request_target_trigger_is_denied`, `test_expressions_in_run_scripts_are_denied`; in `infracost-action-is-pinned-and-token-is-scoped_test.rego` add `test_bulk_secret_access_is_denied` (cover `secrets: inherit`, `secrets['X']` and `toJSON(secrets)`) and `test_token_in_any_other_place_is_denied` (S6)
+- [x] 1.7 In `ci-has-no-aws-access_test.rego`, make the token-outside-the-cost-job test also cover a job named `Cost estimate` in a workflow other than `cost.yml` (S2)
+- [x] 1.8 Run `conftest verify --policy policy` and show each new test failing for the right reason
 
 ## 2. Implementation
 

@@ -28,7 +28,7 @@ Repository rules that shape the module (`.kiro/steering/terraform.md`): every ac
 
 **Trust policy.** Built with `jsonencode()` in a local: `Version`, one statement with no `Sid`, `Principal.Federated = var.oidc_provider_arn`, `Action = "sts:AssumeRoleWithWebIdentity"`, `Condition.StringEquals` with the two keys. The live statement has no `Sid`, so none is set.
 
-**`sub` is a string for one subject, a list for several.** The live value is a string. A conditional returning a string in one branch and a list in the other fails Terraform's type unification, so the local decodes `jsonencode(subject)` or `jsonencode(subjects)` chosen by `length(var.subjects) == 1`. This keeps the one-subject document byte-for-byte what IAM returned and avoids relying on the provider's policy-equivalence logic.
+**`sub` is a string for one subject, a sorted list for several.** One subject is rendered as that string; several are rendered as `sort(var.subjects)`, so the list order does not depend on input order. The live value is a string. A conditional returning a string in one branch and a list in the other fails Terraform's type unification, so the local decodes `jsonencode(var.subjects[0])` or `jsonencode(sort(var.subjects))` chosen by `length(var.subjects) == 1`. This keeps the one-subject document byte-for-byte what IAM returned and avoids relying on the provider's policy-equivalence logic.
 
 **Validation.** `subjects` has four blocks (non-empty, every item `startswith "repo:"`, no item `strcontains "*"`, no item `strcontains "${"`) so each failure has its own message. `oidc_provider_arn` must match `^arn:aws[a-z-]*:iam::[0-9]{12}:oidc-provider/token\.actions\.githubusercontent\.com$`, which also pins the host used in the condition keys. `role_name` matches `^[A-Za-z0-9+=,.@_-]{1,64}$`. `max_session_duration` is 3600 to 43200. `permissions_boundary_arn` is null or `^arn:aws[a-z-]*:iam::[0-9]{12}:policy/.+$`. `policy_json` must satisfy `can(jsondecode(...))` and have no `Allow` statement with `NotAction`. None of these regexes holds a 12-digit literal, so `policy/hcl_literals.rego` passes.
 
@@ -81,6 +81,6 @@ Not covered by the inventory files, so not verified here: tags on the inline pol
 ## Risks / Trade-offs
 
 - [Empty `tags` map vs the live `Tags null`] → The AWS provider treats both as no tags, so no diff is expected; the Card 7 plan confirms it.
-- [`sub` rendered as a string for one subject] → Covered by the "One subject is a string and several are a list" scenario; if a later role needs a one-element list, it needs a new input.
+- [`sub` rendered as a string for one subject] → Covered by the "One subject is rendered as a string" and "Several subjects are rendered as a list" scenarios; if a later role needs a one-element list, it needs a new input.
 - [`oidc_provider_arn` validation pins `token.actions.githubusercontent.com`] → GitHub Enterprise Server hosts are rejected until a requirement says otherwise.
 - [Mock-provider plans cannot prove a zero-change import] → The real check is Card 7's `terraform plan` against the account; this change proves the values match the inventory by test and by the table above.

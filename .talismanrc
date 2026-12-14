@@ -1,4 +1,6 @@
 fileignoreconfig:
+- filename: modules/github-oidc-role/tests/trust-policy-allows-only-github-oidc-web-identity.tftest.hcl
+  checksum: 0a77ff4fec36a749c7a6ccf3d7eda8328a85c890635cb1c421bfca86591f5f0f
 - filename: openspec/changes/add-github-oidc-role-module/design.md
   checksum: abdd5b3a4f86d55a31278eaf47786320339595e79c50d0df58d5c6cfa3394a4e
 - filename: openspec/changes/add-github-oidc-role-module/tasks.md

@@ -14,9 +14,13 @@ The trust policy SHALL have one Allow statement: principal Federated `oidc_provi
 - **WHEN** the module is planned with valid inputs
 - **THEN** the statement's `Condition` has exactly one operator, `StringEquals`, holding exactly the keys `token.actions.githubusercontent.com:aud` (`sts.amazonaws.com`) and `token.actions.githubusercontent.com:sub`
 
-#### Scenario: One subject is a string and several are a list
-- **WHEN** the module is planned once with one subject and once with two subjects
-- **THEN** the `sub` value is that string in the first plan and the two-element list, in input order, in the second
+#### Scenario: One subject is rendered as a string
+- **WHEN** `subjects` has exactly one entry
+- **THEN** the trust policy's `token.actions.githubusercontent.com:sub` condition value is that string, not a list
+
+#### Scenario: Several subjects are rendered as a list
+- **WHEN** `subjects` has two or more entries
+- **THEN** the `token.actions.githubusercontent.com:sub` condition value is a list of those subjects in sorted order
 
 #### Scenario: Invalid OIDC provider ARN is rejected
 - **WHEN** the module is planned with `oidc_provider_arn` `arn:aws:iam::123456789012:role/not-a-provider`

@@ -93,3 +93,21 @@ test_kms_key_policies_are_not_checked if {
 	})]}
 	count(denials) == 0
 }
+test_allow_with_notaction_is_denied if {
+	denials := plan_iam.deny with input as {"resource_changes": [policy_change("aws_iam_role_policy", "aws_iam_role_policy.not_action", {
+		"Version": "2012-10-17",
+		"Statement": [{"Effect": "Allow", "NotAction": ["iam:*"], "Resource": "arn:aws:s3:::greeter-bucket"}],
+	})]}
+	some msg in denials
+	contains(msg, "aws_iam_role_policy.not_action")
+	contains(msg, "NotAction")
+}
+test_allow_with_notresource_is_denied if {
+	denials := plan_iam.deny with input as {"resource_changes": [policy_change("aws_iam_policy", "aws_iam_policy.not_resource", {
+		"Version": "2012-10-17",
+		"Statement": {"Effect": "Allow", "Action": ["s3:GetObject"], "NotResource": "arn:aws:s3:::greeter-secrets/*"},
+	})]}
+	some msg in denials
+	contains(msg, "aws_iam_policy.not_resource")
+	contains(msg, "NotResource")
+}

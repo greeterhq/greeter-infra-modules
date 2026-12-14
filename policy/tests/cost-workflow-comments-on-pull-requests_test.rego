@@ -8,6 +8,7 @@
 # none of these phrases is produced by the existing workflow rules.
 package cost_workflow_comments_on_pull_requests_test
 
+import data.infracost
 import data.workflow
 import rego.v1
 
@@ -163,4 +164,41 @@ test_diff_still_runs_when_the_pull_request_is_closed if {
 	contains(msg, "cost.yml")
 	contains(msg, "infracost/actions/diff")
 	contains(msg, "must run when the action is closed")
+}
+
+# Scenario: Only the greeter-http example is costed. The input is infracost.yml
+# parsed by conftest (no --combine), so every denial names the file literally.
+# The phrases asserted below are the contract; the `infracost` policy does not
+# exist yet, so each deny set is undefined and this test is red.
+greeter_http_project := {"path": "examples/greeter-http", "name": "greeter-http-example", "type": "terraform"}
+
+infracost_config(projects) := {"version": "0.3", "projects": projects}
+
+test_only_the_greeter_http_example_is_costed if {
+	count(infracost.deny) == 0 with input as infracost_config([greeter_http_project])
+
+	wrong_version := infracost.deny with input as object.union(infracost_config([greeter_http_project]), {"version": "0.2"})
+	some version_msg in wrong_version
+	contains(version_msg, "infracost.yml")
+	contains(version_msg, "version must be 0.3")
+
+	no_projects := infracost.deny with input as infracost_config([])
+	some none_msg in no_projects
+	contains(none_msg, "infracost.yml")
+	contains(none_msg, "exactly one project")
+
+	two_projects := infracost.deny with input as infracost_config([greeter_http_project, object.union(greeter_http_project, {"path": "docs/inventory", "name": "inventory"})])
+	some two_msg in two_projects
+	contains(two_msg, "infracost.yml")
+	contains(two_msg, "exactly one project")
+
+	other_path := infracost.deny with input as infracost_config([object.union(greeter_http_project, {"path": "docs/inventory"})])
+	some path_msg in other_path
+	contains(path_msg, "infracost.yml")
+	contains(path_msg, "path examples/greeter-http")
+
+	other_type := infracost.deny with input as infracost_config([object.union(greeter_http_project, {"type": "autodetect"})])
+	some type_msg in other_type
+	contains(type_msg, "infracost.yml")
+	contains(type_msg, "type terraform")
 }

@@ -4,8 +4,9 @@
 #
 # Input: a terraform show -json plan. Checks aws_iam_policy and
 # aws_iam_role_policy `policy`, and every aws_iam_role `inline_policy`. Denies any
-# action containing "*", and Resource "*" unless every action of the statement
-# is in the allowlist below (actions that support no resource types). KMS key
+# action containing "*", Resource "*" unless every action of the statement
+# is in the allowlist below (actions that support no resource types), and any
+# Allow statement that uses NotAction or NotResource. KMS key
 # policies are not identity policies and are not read. Policy documents that are
 # unknown at plan time cannot be checked.
 package plan_iam
@@ -46,6 +47,14 @@ documents contains [rc.address, inline.policy] if {
 statements contains [address, statement] if {
 	some [address, text] in documents
 	some statement in as_array(json.unmarshal(text).Statement)
+}
+
+deny contains msg if {
+	some [address, statement] in statements
+	statement.Effect == "Allow"
+	some key in {"NotAction", "NotResource"}
+	object.get(statement, key, null) != null
+	msg := sprintf("%s: Allow statement uses %s, which grants more than it lists", [address, key])
 }
 
 deny contains msg if {

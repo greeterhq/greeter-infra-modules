@@ -1,10 +1,14 @@
 fileignoreconfig:
+- filename: policy/iam.rego
+  checksum: db17646bc490107b086be80d4b35d0f3fd3cf5279e31a36b2e5f2b5bcf685f19
+- filename: examples/github-oidc-role/providers.tf
+  checksum: 9becb3c431bd9af5895b885328b0e54f8d770e511362960720c45fadd306eda9
 - filename: modules/github-oidc-role/tests/trust-policy-allows-only-github-oidc-web-identity.tftest.hcl
   checksum: 0a77ff4fec36a749c7a6ccf3d7eda8328a85c890635cb1c421bfca86591f5f0f
 - filename: openspec/changes/add-github-oidc-role-module/design.md
   checksum: abdd5b3a4f86d55a31278eaf47786320339595e79c50d0df58d5c6cfa3394a4e
 - filename: openspec/changes/add-github-oidc-role-module/tasks.md
-  checksum: e0fe680271cdb89fd18dc2e831e3531458459b36a70c3029ccf0b02552f01e59
+  checksum: db0816f16a771af7d3a0305f1bf20f52f1984c1a32636b9560a42b5374072fdf
 - filename: openspec/changes/add-github-oidc-role-module/specs/github-oidc-role-module/spec.md
   checksum: 3c86ef6efc332630f086cca3eb29d497021fc4bd7f337cc6b16f07db53f7b003
 - filename: openspec/changes/add-github-oidc-role-module/specs/module-quality-gates/spec.md

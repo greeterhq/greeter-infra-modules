@@ -17,6 +17,18 @@ CI today is `.github/workflows/ci.yml` only. `policy/workflow.rego` (run by `con
   - deny `infracost/actions/setup`;
   - for `cost.yml`, deny triggers, checkout, diff-step and pin deviations from the scenarios.
 - **Modified requirement.** "CI has no AWS access" is the only requirement in `module-quality-gates` that restricts which secrets a workflow may reference (it denies names containing `AWS`). The Infracost token does not contain `AWS`, so it would already pass that check; the modification makes the exception explicit and limits the token to the `Cost estimate` job. The requirement text stays under 500 characters; its four existing scenarios are kept and two are added.
+- **Static `infracost.yml` at the repository root.** With no config file, Infracost auto-detects projects. Here it picked up the SAM files under `docs/inventory` and missed `examples/greeter-http`, the only place the modules are composed into a plan. A config file disables auto-detection, so a static `infracost.yml` lists exactly one project:
+
+  ```yaml
+  version: "0.3"
+  projects:
+    - path: examples/greeter-http
+      name: greeter-http-example
+      type: terraform
+  ```
+
+  The checkouts put the repository at `base/` and `head/`, so the action reads `base/infracost.yml` and `head/infracost.yml`. A new policy over `infracost.yml` (namespace `infracost`, run by `bin/check`) requires version `0.3` and exactly one project with that path and type. The new scenario "Only the greeter-http example is costed" is covered by a test in the requirement's existing test file.
+- **First pull request compares unlike projects.** The base branch of the first pull request has no `infracost.yml`, so its comment compares auto-detected base projects with the single head project, and the diff can look wrong. Later pull requests compare like with like because both sides have the file.
 - **Not a required check.** Branch protection is not changed. The job succeeds without a token so it never blocks fork or Dependabot pull requests.
 
 ## Security considerations

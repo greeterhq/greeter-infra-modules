@@ -10,6 +10,7 @@ Each file starts as red for the right reason (the rule or `cost.yml` does not ex
 - [x] 1.6 Security tests (S1 to S6), in the same files as their requirement: in `cost-job-has-least-privilege_test.rego` add `test_cost_job_has_a_timeout`, `test_pull_request_target_trigger_is_denied`, `test_expressions_in_run_scripts_are_denied`; in `infracost-action-is-pinned-and-token-is-scoped_test.rego` add `test_bulk_secret_access_is_denied` (cover `secrets: inherit`, `secrets['X']` and `toJSON(secrets)`) and `test_token_in_any_other_place_is_denied` (S6)
 - [x] 1.7 In `ci-has-no-aws-access_test.rego`, make the token-outside-the-cost-job test also cover a job named `Cost estimate` in a workflow other than `cost.yml` (S2)
 - [x] 1.8 Run `conftest verify --policy policy` and show each new test failing for the right reason
+- [ ] 1.9 Add one failing rego test, `test_only_the_greeter_http_example_is_costed`, to `policy/tests/cost-workflow-comments-on-pull-requests_test.rego`, against a new `infracost` package (conftest policy over `infracost.yml`, input shape `{version, projects}`). A compliant fixture (version `"0.3"`, one project with path `examples/greeter-http`, name `greeter-http-example`, type `terraform`) gets no denial. Deny fixtures: a wrong version, no projects, two projects, a different path, a different type. Each denial must name `infracost.yml` and carry a phrase no existing rule produces. Show it red because the `infracost` policy does not exist
 
 ## 2. Implementation
 
@@ -21,6 +22,9 @@ Each file starts as red for the right reason (the rule or `cost.yml` does not ex
 - [x] 2.6 Security rules in `policy/workflow.rego`: deny `pull_request_target` (S1); scope the token exception to the `Cost estimate` job of `cost.yml` (S2); deny `secrets: inherit`, `secrets[` and `toJSON(secrets)` (S3); deny `${{ }}` in `run` scripts of the `Cost estimate` job (S4); require `timeout-minutes` on that job (S5); deny any token reference in `cost.yml` outside the `Check token` step `env` and the diff step `api-key` (S6)
 - [x] 2.7 Set `timeout-minutes` (for example 10) on the `Cost estimate` job in `cost.yml` and keep every `run` script free of `${{ }}` expressions
 - [x] 2.8 Confirm `bin/check` plan includes `cost.yml` in the workflow policy run and that `bin/trace-check` now passes for this change's scenarios
+- [ ] 2.9 Add `infracost.yml` at the repository root with `version: "0.3"` and one project: `path: examples/greeter-http`, `name: greeter-http-example`, `type: terraform`
+- [ ] 2.10 Add `policy/infracost.rego` (package `infracost`) so the task 1.9 test passes
+- [ ] 2.11 In bin/check, add a second command to the existing conftest step, conftest test --policy policy --namespace infracost infracost.yml, without adding a new step header. Make sure the workflow conftest command does not evaluate the infracost namespace and the infracost command does not evaluate the workflow rules. Do not change the 'Steps run in the documented order' scenario or anything under tests/.
 
 ## 3. Security
 

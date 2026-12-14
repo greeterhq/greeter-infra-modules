@@ -4,7 +4,11 @@ Defines the pull request cost comment: the workflow that runs Infracost on a pul
 ## ADDED Requirements
 
 ### Requirement: Cost workflow comments on pull requests
-`.github/workflows/cost.yml` SHALL run on `pull_request` with types `opened`, `synchronize`, `reopened` and `closed`, in one job named `Cost estimate`. The job SHALL check out the PR base SHA to `base/` and the PR head to `head/`, both with `persist-credentials: false` and both skipped when the action is `closed`, then run `infracost/actions/diff` with `base-path: base` and `head-path: head`.
+`.github/workflows/cost.yml` SHALL run on `pull_request` with types `opened`, `synchronize`, `reopened` and `closed`, in one job named `Cost estimate`. The job SHALL check out the PR base SHA to `base/` and the PR head to `head/`, both with `persist-credentials: false` and both skipped when the action is `closed`, then run `infracost/actions/diff` with `base-path: base` and `head-path: head`. Infracost SHALL cost only the projects listed in infracost.yml at the repository root.
+
+#### Scenario: Only the greeter-http example is costed
+- **WHEN** Infracost scans a checkout of the repository
+- **THEN** it reads infracost.yml at the repository root, which has version "0.3" and exactly one project with path examples/greeter-http and type terraform
 
 #### Scenario: Workflow triggers on pull request events
 - **WHEN** `.github/workflows/cost.yml` is parsed

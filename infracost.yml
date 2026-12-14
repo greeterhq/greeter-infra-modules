@@ -1,0 +1,6 @@
+version: "0.3"
+
+projects:
+  - path: examples/greeter-http
+    name: greeter-http-example
+    type: terraform

@@ -1,4 +1,24 @@
 fileignoreconfig:
+- filename: .github/workflows/cost.yml
+  checksum: 293505ee213dc6cf78ceca81082ef41034a0779c66b73bbfee6e01b7ee3a9679
+- filename: policy/tests/cost-workflow-comments-on-pull-requests_test.rego
+  checksum: 345acffe0ac259b1d8773dbb3b19678cbc53450836c7fe888ee82e83e60aedf1
+- filename: policy/tests/infracost-action-is-pinned-and-token-is-scoped_test.rego
+  checksum: 4b18d3e6b39537eb33027325df5ac4d8dc7e3b569824a33d2a62fb7a8d857d51
+- filename: policy/tests/cost-job-skips-without-a-token_test.rego
+  checksum: ab9ff9eb95a56bbd8434cdc69033385a4c00268ee614619a533c78120a34b719
+- filename: policy/tests/cost-job-has-least-privilege_test.rego
+  checksum: e47e80437135ea349fc8ef9fce729c57b5c1800afbec15760a860c70660b93a1
+- filename: openspec/changes/add-cost-estimates/specs/module-quality-gates/spec.md
+  checksum: 34513b86a0f75e277047125d9d805287628b12e60b4430e4f6e5245ddfeafeea
+- filename: openspec/changes/add-cost-estimates/proposal.md
+  checksum: cc05c9db9823c3f6f39d0cc221142fd8b2272466a402d4e3d7c0129fdc34e6d4
+- filename: openspec/changes/add-cost-estimates/tasks.md
+  checksum: 26f2a0c708019805a91aabfb1e50a67f5e6b4cbfe34bf053cae5ab410f54e999
+- filename: openspec/changes/add-cost-estimates/design.md
+  checksum: a0ab09fbce5faffa7f964bfdbd85a5572da9000225d7a8ab73ed9f7291f54f8e
+- filename: openspec/changes/add-cost-estimates/specs/cost-estimates/spec.md
+  checksum: c635c8177461bafe189ea1b663fe98f27f9008af48a046c15efb9d07f533e7b2
 - filename: openspec/specs/github-oidc-role-module/spec.md
   checksum: 5dc98a26981cd4f2282ff784c987b2e4502df0ec30fa1c6d7e790da24b1a43bd
 - filename: policy/iam.rego
@@ -106,7 +126,7 @@ fileignoreconfig:
 - filename: modules/kms-key/README.md
   checksum: c4074d463f31896efbf76ce60e80701c1d29571c2ecf5b4d776eb6f7e54e0181
 - filename: policy/workflow.rego
-  checksum: aed3d60c352a73ecfeacd45440c6a05027a2338e45bc9976213d5405e00c70ee
+  checksum: 6f826e62e204ec98f1e5ada3b31d09d1df1349b98a0ddf70fc23a47b5eb57087
 - filename: modules/dynamodb-counter/main.tf
   checksum: a2993736ae274d9c10dac9b5caba8fb09e8b99d09eed5e588b43e9ed2da379a6
 - filename: bin/repo-trace
@@ -142,7 +162,7 @@ fileignoreconfig:
 - filename: tests/fixtures/workflows/major-tag-comment.yml
   checksum: 72f97b431d2767a5e08c6ae0fae418f948a36267939a816f0500ed825df49bae
 - filename: policy/tests/ci-has-no-aws-access_test.rego
-  checksum: 88c916cc48dbeeedd32fda4249b17981c3507cd2c392c67f39822073b23f6462
+  checksum: 3692e18faac3600173c086f5a287046f2923fffa7549ec926c5e3d16f1e88abc
 - filename: policy/tests/ci-workflows-are-hardened_test.rego
   checksum: 61334d529c03bd95f44035ee43f2616eeb2fb6d19d23d181728fcd23f0809399
 - filename: openspec/changes/add-terraform-modules/design.md

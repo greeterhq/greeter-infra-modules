@@ -56,6 +56,51 @@ test_aws_secret_reference_is_denied if {
 	contains(msg, "AWS_ACCESS_KEY_ID")
 }
 
+infracost_token := "${{ secrets.INFRACOST_CLI_AUTHENTICATION_TOKEN }}"
+
+cost_job_with_token := {
+	"name": "Cost estimate",
+	"runs-on": "ubuntu-24.04",
+	"timeout-minutes": 10,
+	"permissions": {"contents": "read", "pull-requests": "write"},
+	"steps": [{"name": "Infracost diff", "uses": "infracost/actions/diff@57439dfedd082925ec2ea437469312b772518f17", "with": {"api-key": infracost_token}}],
+}
+
+token_workflow(path, job_key, job) := workflow_file(path, {
+	"permissions": {"contents": "read"},
+	"jobs": {job_key: job},
+})
+
+cost_yml(job_key, job) := token_workflow(".github/workflows/cost.yml", job_key, job)
+
+build_job_with_token := {"runs-on": "ubuntu-24.04", "steps": [checkout, {"name": "Use token", "run": "true", "env": {"KEY": infracost_token}}]}
+
+# Allowed in the Cost estimate job of cost.yml. The last assertion keeps this test
+# from passing while no rule exists: the same reference elsewhere must be denied.
+test_infracost_token_in_the_cost_job_is_allowed if {
+	allowed := workflow.deny with input as cost_yml("cost", cost_job_with_token)
+	every msg in allowed {
+		not contains(msg, "INFRACOST_CLI_AUTHENTICATION_TOKEN")
+	}
+
+	elsewhere := workflow.deny with input as token_workflow(".github/workflows/ci.yml", "build", build_job_with_token)
+	some elsewhere_msg in elsewhere
+	contains(elsewhere_msg, "INFRACOST_CLI_AUTHENTICATION_TOKEN")
+}
+
+test_infracost_token_outside_the_cost_job_is_denied if {
+	other_job := workflow.deny with input as cost_yml("build", build_job_with_token)
+	some other_job_msg in other_job
+	contains(other_job_msg, ".github/workflows/cost.yml")
+	contains(other_job_msg, "build")
+	contains(other_job_msg, "INFRACOST_CLI_AUTHENTICATION_TOKEN")
+
+	other_file := workflow.deny with input as token_workflow(".github/workflows/ci.yml", "cost", cost_job_with_token)
+	some other_file_msg in other_file
+	contains(other_file_msg, ".github/workflows/ci.yml")
+	contains(other_file_msg, "INFRACOST_CLI_AUTHENTICATION_TOKEN")
+}
+
 offline_provider := {
 	"region": "eu-west-2",
 	"access_key": "mock_access_key",

@@ -1,0 +1,60 @@
+name: Cost
+
+# Posts or updates one Infracost cost comment on each pull request, and marks the
+# pull request merged or closed in the Infracost dashboard on close. No AWS
+# access (enforced by policy/workflow.rego). The INFRACOST_CLI_AUTHENTICATION_TOKEN
+# secret is only referenced in the Check token step (as a comparison) and as the
+# api-key input of the diff step. Fork and Dependabot pull requests get no
+# secrets, so the job writes a notice and succeeds without running the diff.
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, closed]
+
+permissions:
+  contents: read
+
+jobs:
+  cost:
+    name: Cost estimate
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - name: Check out base
+        if: github.event.action != 'closed'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          path: base
+          persist-credentials: false
+
+      - name: Check out head
+        if: github.event.action != 'closed'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          path: head
+          persist-credentials: false
+
+      - name: Check token
+        id: token
+        env:
+          HAS_TOKEN: ${{ secrets.INFRACOST_CLI_AUTHENTICATION_TOKEN != '' }}
+        run: |
+          if [ "$HAS_TOKEN" = "true" ]; then
+            echo "enabled=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "enabled=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::The Infracost token is empty (a fork or Dependabot pull request), so the cost estimate is skipped."
+          fi
+
+      - name: Infracost diff
+        if: steps.token.outputs.enabled == 'true'
+        uses: infracost/actions/diff@57439dfedd082925ec2ea437469312b772518f17 # v5.0.2
+        with:
+          api-key: ${{ secrets.INFRACOST_CLI_AUTHENTICATION_TOKEN }}
+          version: sha256:ee7fa104b8e611ee7950bff2b933b41f9a142f75e1cb72d5f521cc96be3de967
+          base-path: base
+          head-path: head

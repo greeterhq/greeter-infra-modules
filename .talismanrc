@@ -1,4 +1,6 @@
 fileignoreconfig:
+- filename: openspec/specs/cost-estimates/spec.md
+  checksum: 37a68aa517e4ffb1a1b2abff756483be6c100c586ced16ca3621bc6b37b9e518
 - filename: .github/workflows/cost.yml
   checksum: 293505ee213dc6cf78ceca81082ef41034a0779c66b73bbfee6e01b7ee3a9679
 - filename: policy/tests/cost-workflow-comments-on-pull-requests_test.rego
@@ -122,7 +124,7 @@ fileignoreconfig:
 - filename: openspec/specs/kms-key-module/spec.md
   checksum: cbc153572b634d463af3713e9081b4e15ebc14da3bae6769c1b9bfa961b2731f
 - filename: openspec/specs/module-quality-gates/spec.md
-  checksum: 6fe70f033e9690c52aba2595ad3d114884a1f1ec4bb88e47cd6e2c211106796a
+  checksum: 79e341d33149d2b9dd9d42ea2aeafd94e72e7b33d451215a25ecabea67ef2252
 - filename: modules/kms-key/README.md
   checksum: c4074d463f31896efbf76ce60e80701c1d29571c2ecf5b4d776eb6f7e54e0181
 - filename: policy/workflow.rego

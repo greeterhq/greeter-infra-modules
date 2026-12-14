@@ -1,4 +1,6 @@
 fileignoreconfig:
+- filename: openspec/specs/github-oidc-role-module/spec.md
+  checksum: 5dc98a26981cd4f2282ff784c987b2e4502df0ec30fa1c6d7e790da24b1a43bd
 - filename: policy/iam.rego
   checksum: db17646bc490107b086be80d4b35d0f3fd3cf5279e31a36b2e5f2b5bcf685f19
 - filename: examples/github-oidc-role/providers.tf

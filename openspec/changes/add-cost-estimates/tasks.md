@@ -22,9 +22,9 @@ Each file starts as red for the right reason (the rule or `cost.yml` does not ex
 - [x] 2.6 Security rules in `policy/workflow.rego`: deny `pull_request_target` (S1); scope the token exception to the `Cost estimate` job of `cost.yml` (S2); deny `secrets: inherit`, `secrets[` and `toJSON(secrets)` (S3); deny `${{ }}` in `run` scripts of the `Cost estimate` job (S4); require `timeout-minutes` on that job (S5); deny any token reference in `cost.yml` outside the `Check token` step `env` and the diff step `api-key` (S6)
 - [x] 2.7 Set `timeout-minutes` (for example 10) on the `Cost estimate` job in `cost.yml` and keep every `run` script free of `${{ }}` expressions
 - [x] 2.8 Confirm `bin/check` plan includes `cost.yml` in the workflow policy run and that `bin/trace-check` now passes for this change's scenarios
-- [ ] 2.9 Add `infracost.yml` at the repository root with `version: "0.3"` and one project: `path: examples/greeter-http`, `name: greeter-http-example`, `type: terraform`
-- [ ] 2.10 Add `policy/infracost.rego` (package `infracost`) so the task 1.9 test passes
-- [ ] 2.11 In bin/check, add a second command to the existing conftest step, conftest test --policy policy --namespace infracost infracost.yml, without adding a new step header. Make sure the workflow conftest command does not evaluate the infracost namespace and the infracost command does not evaluate the workflow rules. Do not change the 'Steps run in the documented order' scenario or anything under tests/.
+- [x] 2.9 Add `infracost.yml` at the repository root with `version: "0.3"` and one project: `path: examples/greeter-http`, `name: greeter-http-example`, `type: terraform`
+- [x] 2.10 Add `policy/infracost.rego` (package `infracost`) so the task 1.9 test passes
+- [x] 2.11 In bin/check, add a second command to the existing conftest step, conftest test --policy policy --namespace infracost infracost.yml, without adding a new step header. Make sure the workflow conftest command does not evaluate the infracost namespace and the infracost command does not evaluate the workflow rules. Do not change the 'Steps run in the documented order' scenario or anything under tests/.
 
 ## 3. Security
 

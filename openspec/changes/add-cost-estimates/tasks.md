@@ -13,27 +13,27 @@ Each file starts as red for the right reason (the rule or `cost.yml` does not ex
 
 ## 2. Implementation
 
-- [ ] 2.1 Extend `policy/workflow.rego` (and its header comment) with the rules in design.md until the group 1 tests pass
-- [ ] 2.2 Add `.github/workflows/cost.yml`: `pull_request` types `opened`, `synchronize`, `reopened`, `closed`; workflow `permissions: contents: read`; job `Cost estimate` with job permissions `contents: read` and `pull-requests: write`
-- [ ] 2.3 Add the base checkout (`ref` base SHA, `path: base`) and head checkout (`ref` head SHA, `path: head`), both `persist-credentials: false` and `if: github.event.action != 'closed'`, pinned like `ci.yml`
-- [ ] 2.4 Add the `Check token` step (step-level `env` with `secrets.INFRACOST_CLI_AUTHENTICATION_TOKEN != ''`, `::notice::` when empty, `enabled` output)
-- [ ] 2.5 Add the diff step: `infracost/actions/diff@57439dfedd082925ec2ea437469312b772518f17 # v5.0.2`, `version: sha256:ee7fa104b8e611ee7950bff2b933b41f9a142f75e1cb72d5f521cc96be3de967`, `base-path: base`, `head-path: head`, `api-key` from the secret, gated on the token check output
-- [ ] 2.6 Security rules in `policy/workflow.rego`: deny `pull_request_target` (S1); scope the token exception to the `Cost estimate` job of `cost.yml` (S2); deny `secrets: inherit`, `secrets[` and `toJSON(secrets)` (S3); deny `${{ }}` in `run` scripts of the `Cost estimate` job (S4); require `timeout-minutes` on that job (S5); deny any token reference in `cost.yml` outside the `Check token` step `env` and the diff step `api-key` (S6)
-- [ ] 2.7 Set `timeout-minutes` (for example 10) on the `Cost estimate` job in `cost.yml` and keep every `run` script free of `${{ }}` expressions
-- [ ] 2.8 Confirm `bin/check` plan includes `cost.yml` in the workflow policy run and that `bin/trace-check` now passes for this change's scenarios
+- [x] 2.1 Extend `policy/workflow.rego` (and its header comment) with the rules in design.md until the group 1 tests pass
+- [x] 2.2 Add `.github/workflows/cost.yml`: `pull_request` types `opened`, `synchronize`, `reopened`, `closed`; workflow `permissions: contents: read`; job `Cost estimate` with job permissions `contents: read` and `pull-requests: write`
+- [x] 2.3 Add the base checkout (`ref` base SHA, `path: base`) and head checkout (`ref` head SHA, `path: head`), both `persist-credentials: false` and `if: github.event.action != 'closed'`, pinned like `ci.yml`
+- [x] 2.4 Add the `Check token` step (step-level `env` with `secrets.INFRACOST_CLI_AUTHENTICATION_TOKEN != ''`, `::notice::` when empty, `enabled` output)
+- [x] 2.5 Add the diff step: `infracost/actions/diff@57439dfedd082925ec2ea437469312b772518f17 # v5.0.2`, `version: sha256:ee7fa104b8e611ee7950bff2b933b41f9a142f75e1cb72d5f521cc96be3de967`, `base-path: base`, `head-path: head`, `api-key` from the secret, gated on the token check output
+- [x] 2.6 Security rules in `policy/workflow.rego`: deny `pull_request_target` (S1); scope the token exception to the `Cost estimate` job of `cost.yml` (S2); deny `secrets: inherit`, `secrets[` and `toJSON(secrets)` (S3); deny `${{ }}` in `run` scripts of the `Cost estimate` job (S4); require `timeout-minutes` on that job (S5); deny any token reference in `cost.yml` outside the `Check token` step `env` and the diff step `api-key` (S6)
+- [x] 2.7 Set `timeout-minutes` (for example 10) on the `Cost estimate` job in `cost.yml` and keep every `run` script free of `${{ }}` expressions
+- [x] 2.8 Confirm `bin/check` plan includes `cost.yml` in the workflow policy run and that `bin/trace-check` now passes for this change's scenarios
 
 ## 3. Security
 
-- [ ] 3.1 Confirm `INFRACOST_CLI_AUTHENTICATION_TOKEN` appears only in the `Check token` step `env` (as a comparison) and the diff step `api-key`, never in workflow-level or job-level `env`
-- [ ] 3.2 Confirm `cost.yml` has no `id-token` permission, no AWS credentials action and no AWS-named secret
-- [ ] 3.3 Confirm no other job in `.github/workflows/` has `pull-requests: write`
-- [ ] 3.4 Confirm `infracost/actions/setup` is not used anywhere
-- [ ] 3.5 Confirm both checkouts set `persist-credentials: false` and that no step runs code from `head/` with the write token (the action only reads Terraform files)
-- [ ] 3.6 Confirm no workflow uses `pull_request_target`, `secrets: inherit` or bracket access to `secrets` (S1, S3)
-- [ ] 3.7 Hand-off note for a maintainer: confirm the data sent to Infracost Cloud is acceptable (S9), and update the action SHA and the `version:` digest together on any bump (S8)
-- [ ] 3.8 Hand-off note for a maintainer: create the `INFRACOST_CLI_AUTHENTICATION_TOKEN` repository secret; do not add the job as a required check
+- [x] 3.1 Confirm `INFRACOST_CLI_AUTHENTICATION_TOKEN` appears only in the `Check token` step `env` (as a comparison) and the diff step `api-key`, never in workflow-level or job-level `env`
+- [x] 3.2 Confirm `cost.yml` has no `id-token` permission, no AWS credentials action and no AWS-named secret
+- [x] 3.3 Confirm no other job in `.github/workflows/` has `pull-requests: write`
+- [x] 3.4 Confirm `infracost/actions/setup` is not used anywhere
+- [x] 3.5 Confirm both checkouts set `persist-credentials: false` and that no step runs code from `head/` with the write token (the action only reads Terraform files)
+- [x] 3.6 Confirm no workflow uses `pull_request_target`, `secrets: inherit` or bracket access to `secrets` (S1, S3)
+- [x] 3.7 Hand-off note for a maintainer: confirm the data sent to Infracost Cloud is acceptable (S9), and update the action SHA and the `version:` digest together on any bump (S8)
+- [x] 3.8 Hand-off note for a maintainer: create the `INFRACOST_CLI_AUTHENTICATION_TOKEN` repository secret; do not add the job as a required check
 
 ## 4. Verification
 
-- [ ] 4.1 `bin/check` exits 0
-- [ ] 4.2 `openspec validate --all --strict` exits 0
+- [x] 4.1 `bin/check` exits 0
+- [x] 4.2 `openspec validate --all --strict` exits 0

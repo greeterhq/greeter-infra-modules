@@ -1,4 +1,6 @@
 fileignoreconfig:
+- filename: .github/workflows/cost.yml
+  checksum: 293505ee213dc6cf78ceca81082ef41034a0779c66b73bbfee6e01b7ee3a9679
 - filename: policy/tests/cost-workflow-comments-on-pull-requests_test.rego
   checksum: 345acffe0ac259b1d8773dbb3b19678cbc53450836c7fe888ee82e83e60aedf1
 - filename: policy/tests/infracost-action-is-pinned-and-token-is-scoped_test.rego
@@ -12,9 +14,9 @@ fileignoreconfig:
 - filename: openspec/changes/add-cost-estimates/proposal.md
   checksum: cc05c9db9823c3f6f39d0cc221142fd8b2272466a402d4e3d7c0129fdc34e6d4
 - filename: openspec/changes/add-cost-estimates/tasks.md
-  checksum: 12d56ab9454c17638167e4aa052b5c3540f65e3db51d11cbfafe94c0c8703d3b
+  checksum: 26f2a0c708019805a91aabfb1e50a67f5e6b4cbfe34bf053cae5ab410f54e999
 - filename: openspec/changes/add-cost-estimates/design.md
-  checksum: 1dd3f52d253ae6ea78a9b7552c3855a2b34ebb57bb5c3e8e79cbf0a90558dd11
+  checksum: a0ab09fbce5faffa7f964bfdbd85a5572da9000225d7a8ab73ed9f7291f54f8e
 - filename: openspec/changes/add-cost-estimates/specs/cost-estimates/spec.md
   checksum: c635c8177461bafe189ea1b663fe98f27f9008af48a046c15efb9d07f533e7b2
 - filename: openspec/specs/github-oidc-role-module/spec.md
@@ -124,7 +126,7 @@ fileignoreconfig:
 - filename: modules/kms-key/README.md
   checksum: c4074d463f31896efbf76ce60e80701c1d29571c2ecf5b4d776eb6f7e54e0181
 - filename: policy/workflow.rego
-  checksum: aed3d60c352a73ecfeacd45440c6a05027a2338e45bc9976213d5405e00c70ee
+  checksum: 6f826e62e204ec98f1e5ada3b31d09d1df1349b98a0ddf70fc23a47b5eb57087
 - filename: modules/dynamodb-counter/main.tf
   checksum: a2993736ae274d9c10dac9b5caba8fb09e8b99d09eed5e588b43e9ed2da379a6
 - filename: bin/repo-trace

@@ -29,9 +29,15 @@ Review of the planned workflow, policy and specs. S1 to S6 need code and are tas
 - **S4: Expression injection (needs code).** Interpolating `github.event.*` values (branch name, title) into a `run` script runs attacker-controlled text in a job that holds the token. The `Check token` step takes its input from step `env`, so the `run` scripts need no expressions. Policy denies `${{ }}` in `run` scripts of the `Cost estimate` job.
 - **S5: Job has no timeout (needs code).** A hung or abused run of a secret-bearing job would stay up for the 6 hour default. The job sets `timeout-minutes` and policy requires it.
 - **S6: Token in unexpected places (needs code).** The existing rules allow the token in step `env` and in `with` of any step. The policy limits references in `cost.yml` to two places: the `Check token` step `env` (only as `!= ''`) and the diff step `api-key`. A reference anywhere else, including other steps' `with`, is denied.
-- **S7: Untrusted code is read by a job with the token (accepted).** For same-repo pull requests the job parses the PR's Terraform with the token present. Authors of same-repo PRs already have write access. The action reads files only and the job has no AWS access. Residual risk accepted.
-- **S8: Third-party action and image (mitigated).** The action is pinned by commit SHA and the image by digest, so a moved tag cannot change what runs. Dependabot bumps the SHA but not `version:`, so the digest must be updated by hand with the action. The policy test pins both literals, so a partial bump fails `bin/check` on purpose.
-- **S9: Data sent to Infracost (accepted, needs maintainer confirmation).** The action sends resource types and cost estimates to Infracost Cloud, not secrets. A maintainer should confirm this is acceptable for this repository before adding the secret.
+- **S7: Untrusted code is read by a job with the token (accepted by the user).** For same-repo pull requests the job parses the PR's Terraform with the token present. Authors of same-repo PRs already have write access. The action reads files only and the job has no AWS access. Residual risk accepted.
+- **S8: Third-party action and image (mitigated, accepted by the user).** The action is pinned by commit SHA and the image by digest, so a moved tag cannot change what runs. Dependabot bumps the SHA but not `version:`, so the digest must be updated by hand with the action. The policy pins both literals (`diff_uses` and `diff_digest` in `policy/workflow.rego`) and the policy tests pin them too, so a partial bump fails `bin/check` on purpose.
+- **S9: Data sent to Infracost (accepted by the user).** The action sends resource types and cost estimates to Infracost Cloud, not secrets. The repository is public, so sending this resource and cost data to Infracost Cloud is accepted.
+
+### Hand-off for a maintainer
+
+- Create the repository secret `INFRACOST_CLI_AUTHENTICATION_TOKEN`. Until it exists the `Cost estimate` job only writes a notice and succeeds.
+- Do not add `Cost estimate` as a required check.
+- When bumping `infracost/actions/diff`, change the commit SHA, its `# vX.Y.Z` comment, the `version:` digest in `cost.yml`, and `diff_uses` and `diff_digest` in `policy/workflow.rego` together, then update the pinned values in the group 1 tests with the user's approval.
 
 ## Risks
 

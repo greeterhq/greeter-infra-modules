@@ -1,4 +1,14 @@
 fileignoreconfig:
+- filename: openspec/changes/add-cost-estimates/specs/module-quality-gates/spec.md
+  checksum: 34513b86a0f75e277047125d9d805287628b12e60b4430e4f6e5245ddfeafeea
+- filename: openspec/changes/add-cost-estimates/proposal.md
+  checksum: cc05c9db9823c3f6f39d0cc221142fd8b2272466a402d4e3d7c0129fdc34e6d4
+- filename: openspec/changes/add-cost-estimates/tasks.md
+  checksum: d440775bd8587b7f1e7f144b14b52490925666a0acf8df7893646f72d537002b
+- filename: openspec/changes/add-cost-estimates/design.md
+  checksum: 1dd3f52d253ae6ea78a9b7552c3855a2b34ebb57bb5c3e8e79cbf0a90558dd11
+- filename: openspec/changes/add-cost-estimates/specs/cost-estimates/spec.md
+  checksum: c635c8177461bafe189ea1b663fe98f27f9008af48a046c15efb9d07f533e7b2
 - filename: openspec/specs/github-oidc-role-module/spec.md
   checksum: 5dc98a26981cd4f2282ff784c987b2e4502df0ec30fa1c6d7e790da24b1a43bd
 - filename: policy/iam.rego

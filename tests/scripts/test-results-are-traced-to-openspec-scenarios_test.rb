@@ -163,7 +163,6 @@ class TestResultsAreTracedToOpenspecScenariosTest < Minitest::Test
     assert_equal 'repo-trace', upload.dig('with', 'name')
     assert_equal 'tmp/repo-trace.json', upload.dig('with', 'path')
     condition = upload['if'].to_s.delete_prefix('${{').delete_suffix('}}').strip
-    assert_includes condition, "github.event_name == 'push'"
-    assert_includes condition, "github.ref == 'refs/heads/main'"
+    assert_equal "github.event_name == 'schedule' || (github.event_name == 'push' && github.ref == 'refs/heads/main')", condition
   end
 end

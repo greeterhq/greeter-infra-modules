@@ -1,6 +1,12 @@
 fileignoreconfig:
+- filename: tests/scripts/ci-runs-weekly_test.rb
+  checksum: 85fd8f83b1619f9af9a6d85775cf71b76df97d3aa5ad34d6664fe98fafc4e0b4
+- filename: tests/scripts/notify-docs-job-sends-docs-refresh_test.rb
+  checksum: 63e772f6ed26fee99bd1d9c347a65c4872240ed622f7374d7e17627f16d93932
+- filename: policy/tests/the-dispatch-key-is-scoped-to-the-notify-docs-job_test.rego
+  checksum: 159478eec8f2290fb9ab86c7e9fa4d5eaacc7f169830d1690b1ab22e51001a5f
 - filename: openspec/changes/notify-docs-on-main/tasks.md
-  checksum: 0f91dd412254830a12a259e513ce4664b731b3972cd8b8fbdf906613649a7e0a
+  checksum: 1bb037990cd902ffe8fdab6a7beb39193a8a79e5af531d242641ebd6f0d157e4
 - filename: openspec/changes/notify-docs-on-main/proposal.md
   checksum: dad03f5abb6c2d73f960d959e8fe96a5f46b3465f0e6413f70158f6e8699ef72
 - filename: openspec/changes/notify-docs-on-main/specs/module-quality-gates/spec.md

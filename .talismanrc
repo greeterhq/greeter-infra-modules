@@ -1,4 +1,18 @@
 fileignoreconfig:
+- filename: tests/scripts/ci-runs-weekly_test.rb
+  checksum: 85fd8f83b1619f9af9a6d85775cf71b76df97d3aa5ad34d6664fe98fafc4e0b4
+- filename: tests/scripts/notify-docs-job-sends-docs-refresh_test.rb
+  checksum: 63e772f6ed26fee99bd1d9c347a65c4872240ed622f7374d7e17627f16d93932
+- filename: policy/tests/the-dispatch-key-is-scoped-to-the-notify-docs-job_test.rego
+  checksum: 159478eec8f2290fb9ab86c7e9fa4d5eaacc7f169830d1690b1ab22e51001a5f
+- filename: openspec/changes/notify-docs-on-main/tasks.md
+  checksum: c13975085d8952e8f00fa9959b034600988bdcb225d442bd4b1d17be56ee9364
+- filename: openspec/changes/notify-docs-on-main/proposal.md
+  checksum: dad03f5abb6c2d73f960d959e8fe96a5f46b3465f0e6413f70158f6e8699ef72
+- filename: openspec/changes/notify-docs-on-main/specs/module-quality-gates/spec.md
+  checksum: ba61d6dc6bd31b8d5dd41d0006dc25563013ea41750770719b67e87027fb3b7c
+- filename: openspec/changes/notify-docs-on-main/design.md
+  checksum: efd3441aae39df7b24d252de99efdea160fd3d6f774986861011cea389bc5623
 - filename: openspec/specs/cost-estimates/spec.md
   checksum: 37a68aa517e4ffb1a1b2abff756483be6c100c586ced16ca3621bc6b37b9e518
 - filename: .github/workflows/cost.yml
@@ -128,7 +142,7 @@ fileignoreconfig:
 - filename: modules/kms-key/README.md
   checksum: c4074d463f31896efbf76ce60e80701c1d29571c2ecf5b4d776eb6f7e54e0181
 - filename: policy/workflow.rego
-  checksum: 6f826e62e204ec98f1e5ada3b31d09d1df1349b98a0ddf70fc23a47b5eb57087
+  checksum: c0d2c046928e77b19b8c3338d31315cac9304d9c9c995b9fce759c11be41f494
 - filename: modules/dynamodb-counter/main.tf
   checksum: a2993736ae274d9c10dac9b5caba8fb09e8b99d09eed5e588b43e9ed2da379a6
 - filename: bin/repo-trace
@@ -142,7 +156,7 @@ fileignoreconfig:
 - filename: examples/dynamodb-counter/providers.tf
   checksum: 6cbcb919629121ba2147cb7ef8f0a35e09622f01d242c27c61f5723b6a269649
 - filename: .github/workflows/ci.yml
-  checksum: 696ae37f2b1c8af103ab5a219043cd2771b793d3c0db7771a6b5bee9491bb681
+  checksum: b8e51d2733d294be103ce467c4d9a03fc2ed22bd020f078e2e9ea112b0e954bb
 - filename: tests/scripts/quality-gates-run-in-a-fixed-order_test.rb
   checksum: e0932f7ab0162471ea49428975601ffdcc92f89424e0ebfe850858b5fc94f6bf
 - filename: tests/fixtures/trace/results/terraform/kms-key.jsonl

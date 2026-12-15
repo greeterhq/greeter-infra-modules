@@ -10,22 +10,22 @@
 
 ## 2. Implementation
 
-- [ ] 2.1 Add the `dispatch key` rules to `policy/workflow.rego`: deny the key outside the token step's `with.private-key` in the `Notify docs` job of `ci.yml`, and deny a `Notify docs` job whose `if` is not the exact expression. Verify `conftest verify --policy policy` passes the tests from 1.1 and every existing test.
-- [ ] 2.2 Change `bin/check` to glob `.github/workflows/*.yml` and `*.yaml` for the workflow policy and for `bin/check-action-pins`. Verify the test from 1.2 passes.
-- [ ] 2.3 Add `schedule: - cron: '43 6 * * 1'` to `on:` in `.github/workflows/ci.yml`. Verify `test_weekly_schedule_trigger` passes.
-- [ ] 2.4 Change the `if` of the `Upload repo trace` step in `.github/workflows/ci.yml` to `github.event_name == 'schedule' || (github.event_name == 'push' && github.ref == 'refs/heads/main')`. Verify the test from 1.5 passes.
-- [ ] 2.5 Add the `Notify docs` job to `.github/workflows/ci.yml`: `needs: [quality-gates, openspec]`, the `if` from greeter-http, `runs-on: ubuntu-24.04`, `permissions: {}`, the pinned token step and the `gh api` step, with the same header comment style as greeter-http. Verify the tests from 1.3 pass.
-- [ ] 2.6 Run `conftest test --policy policy --combine --namespace workflow .github/workflows/*.yml`. Verify no denial, and list in the summary each existing `workflow.rego` rule that applied to the job (see design.md).
+- [x] 2.1 Add the `dispatch key` rules to `policy/workflow.rego`: deny the key outside the token step's `with.private-key` in the `Notify docs` job of `ci.yml`, and deny a `Notify docs` job whose `if` is not the exact expression. Verify `conftest verify --policy policy` passes the tests from 1.1 and every existing test.
+- [x] 2.2 Change `bin/check` to glob `.github/workflows/*.yml` and `*.yaml` for the workflow policy and for `bin/check-action-pins`. Verify the test from 1.2 passes.
+- [x] 2.3 Add `schedule: - cron: '43 6 * * 1'` to `on:` in `.github/workflows/ci.yml`. Verify `test_weekly_schedule_trigger` passes.
+- [x] 2.4 Change the `if` of the `Upload repo trace` step in `.github/workflows/ci.yml` to `github.event_name == 'schedule' || (github.event_name == 'push' && github.ref == 'refs/heads/main')`. Verify the test from 1.5 passes.
+- [x] 2.5 Add the `Notify docs` job to `.github/workflows/ci.yml`: `needs: [quality-gates, openspec]`, the `if` from greeter-http, `runs-on: ubuntu-24.04`, `permissions: {}`, the pinned token step and the `gh api` step, with the same header comment style as greeter-http. Verify the tests from 1.3 pass.
+- [x] 2.6 Run `conftest test --policy policy --combine --namespace workflow .github/workflows/*.yml`. Verify no denial, and list in the summary each existing `workflow.rego` rule that applied to the job (see design.md).
 
 ## 3. Security
 
-- [ ] 3.1 Check that `DISPATCH_APP_PRIVATE_KEY` appears in `.github/workflows/` only as the token step's `with.private-key`, and that `GH_TOKEN` is the only place the token output is used. Verify with `grep -rn DISPATCH_APP_PRIVATE_KEY .github` and `grep -rn "app-token.outputs" .github`.
-- [ ] 3.2 Check that the `gh api` step's `run` script contains no `${{`, and that the job has `permissions: {}`. Verify with the tests from 1.3 and a manual read.
-- [ ] 3.3 Check that `Notify docs` has only the two steps and no `skip-token-revoke`. Verify with `test_job_has_only_the_token_step_and_the_dispatch_step`.
-- [ ] 3.4 Check that `bin/check-action-pins` exits 0 on the new action line. Do not run `pinact`.
-- [ ] 3.5 Confirm no repository secret, variable or App setting was changed. They are the owner's task: `DISPATCH_APP_PRIVATE_KEY`, `DISPATCH_APP_CLIENT_ID`, and the App's access to `greeter-docs`.
+- [x] 3.1 Check that `DISPATCH_APP_PRIVATE_KEY` appears in `.github/workflows/` only as the token step's `with.private-key`, and that `GH_TOKEN` is the only place the token output is used. Verify with `grep -rn DISPATCH_APP_PRIVATE_KEY .github` and `grep -rn "app-token.outputs" .github`.
+- [x] 3.2 Check that the `gh api` step's `run` script contains no `${{`, and that the job has `permissions: {}`. Verify with the tests from 1.3 and a manual read.
+- [x] 3.3 Check that `Notify docs` has only the two steps and no `skip-token-revoke`. Verify with `test_job_has_only_the_token_step_and_the_dispatch_step`.
+- [x] 3.4 Check that `bin/check-action-pins` exits 0 on the new action line. Do not run `pinact`.
+- [x] 3.5 Confirm no repository secret, variable or App setting was changed. They are the owner's task: `DISPATCH_APP_PRIVATE_KEY`, `DISPATCH_APP_CLIENT_ID`, and the App's access to `greeter-docs`.
 
 ## 4. Verification
 
-- [ ] 4.1 Run `bin/check`. Verify it exits 0, including `bin/trace-check` for every new scenario.
-- [ ] 4.2 Run `openspec validate --all --strict`. Verify it exits 0, with no requirement description over 500 characters.
+- [x] 4.1 Run `bin/check`. Verify it exits 0, including `bin/trace-check` for every new scenario.
+- [x] 4.2 Run `openspec validate --all --strict`. Verify it exits 0, with no requirement description over 500 characters.

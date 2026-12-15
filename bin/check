@@ -106,7 +106,7 @@ step('conftest test (hcl_literals)', 'conftest', 'test', '--policy', 'policy', '
      '--namespace', 'hcl_literals', *module_files)
 step('conftest test (examples_provider)', 'conftest', 'test', '--policy', 'policy', '--parser', 'hcl2', '--combine',
      '--namespace', 'examples_provider', *Dir.glob('examples/*/*.tf').sort)
-workflows = Dir.glob('.github/workflows/*.yml').sort
+workflows = Dir.glob('.github/workflows/*.{yml,yaml}').sort
 step('conftest test (workflow)', 'conftest', 'test', '--policy', 'policy', '--combine', '--namespace', 'workflow', *workflows)
 also('conftest test (workflow)', 'conftest', 'test', '--policy', 'policy', '--namespace', 'infracost', 'infracost.yml')
 step('conftest test (dependabot)', 'conftest', 'test', '--policy', 'policy', '--namespace', 'dependabot',

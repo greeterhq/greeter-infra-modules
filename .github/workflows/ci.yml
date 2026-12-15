@@ -6,6 +6,10 @@ on:
   pull_request:
   push:
     branches: [main]
+  # Weekly run on main, so greeter-docs is notified (and the repo trace is
+  # uploaded) even when no commit lands. The minute differs from greeter-http's.
+  schedule:
+    - cron: '43 6 * * 1'
 
 permissions:
   contents: read
@@ -72,7 +76,7 @@ jobs:
         run: bin/check
 
       - name: Upload repo trace
-        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        if: github.event_name == 'schedule' || (github.event_name == 'push' && github.ref == 'refs/heads/main')
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: repo-trace
@@ -95,3 +99,35 @@ jobs:
 
       - name: Validate OpenSpec
         run: npx --yes @fission-ai/openspec@1.14.1 validate --all --strict
+
+  # Notify docs (main pushes and the weekly run only, after Quality gates and
+  # OpenSpec pass). Tells greeter-docs to refresh. The job has no GITHUB_TOKEN
+  # permissions; its only credential is a GitHub App token minted here, scoped to
+  # the one repository it dispatches to and the one permission a repository
+  # dispatch needs. The token reaches gh only as GH_TOKEN, and no expression is
+  # interpolated into the script. policy/workflow.rego keeps the App key inside
+  # the token step and keeps pull_request runs out of this job.
+  notify-docs:
+    name: Notify docs
+    needs: [quality-gates, openspec]
+    if: github.event_name == 'schedule' || (github.event_name == 'push' && github.ref == 'refs/heads/main')
+    runs-on: ubuntu-24.04
+    permissions: {}
+    steps:
+      - name: Mint a token for greeter-docs
+        id: app-token
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          client-id: ${{ vars.DISPATCH_APP_CLIENT_ID }}
+          private-key: ${{ secrets.DISPATCH_APP_PRIVATE_KEY }}
+          owner: greeterhq
+          repositories: greeter-docs
+          permission-contents: write
+
+      - name: Send docs-refresh to greeter-docs
+        env:
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
+        run: |
+          gh api repos/greeterhq/greeter-docs/dispatches \
+            -f event_type=docs-refresh \
+            -f 'client_payload[repo]=greeter-infra-modules'

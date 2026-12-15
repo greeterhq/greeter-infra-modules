@@ -419,3 +419,87 @@ deny contains msg if {
 	some match in regex.find_all_string_submatch_n(`(?i)(secrets\s*\[|toJSON\(\s*secrets\s*\))`, value, -1)
 	msg := sprintf("%s: bulk secret access (%s) is not allowed", [file.path, match[0]])
 }
+
+# --- Dispatch key -----------------------------------------------------------
+# DISPATCH_APP_PRIVATE_KEY may appear only as the private-key input of the token
+# step of the Notify docs job in ci.yml, and that job must not be reachable from a
+# pull_request run: its `if` must be exactly notify_if.
+
+ci_file_suffix := ".github/workflows/ci.yml"
+
+notify_job_name := "Notify docs"
+
+dispatch_key_name := "DISPATCH_APP_PRIVATE_KEY"
+
+dispatch_key_ref := `secrets\.DISPATCH_APP_PRIVATE_KEY`
+
+notify_if := "github.event_name == 'schedule' || (github.event_name == 'push' && github.ref == 'refs/heads/main')"
+
+token_action := "actions/create-github-app-token@"
+
+is_notify_job(file, job) if {
+	endswith(file.path, ci_file_suffix)
+	job.name == notify_job_name
+}
+
+has_dispatch_key(value) if {
+	is_string(value)
+	regex.match(dispatch_key_ref, value)
+}
+
+mentions_dispatch_key(x) if {
+	walk(x, [_, value])
+	has_dispatch_key(value)
+}
+
+is_token_step(step) if startswith(step.uses, token_action)
+
+without_private_key(step) := object.union(
+	object.remove(step, ["with"]),
+	{"with": object.remove(object.get(step, "with", {}), ["private-key"])},
+) if {
+	is_token_step(step)
+}
+
+without_private_key(step) := step if {
+	not is_token_step(step)
+}
+
+deny contains msg if {
+	some file in input
+	mentions_dispatch_key(object.remove(file.contents, ["jobs"]))
+	msg := sprintf("%s: %s is referenced outside any job (workflow level)", [file.path, dispatch_key_name])
+}
+
+deny contains msg if {
+	some file in input
+	some key, job in file.contents.jobs
+	not is_notify_job(file, job)
+	mentions_dispatch_key(job)
+	msg := sprintf("%s: job %s references %s; only the %s job in ci.yml may", [file.path, key, dispatch_key_name, notify_job_name])
+}
+
+deny contains msg if {
+	some file in input
+	some key, job in file.contents.jobs
+	is_notify_job(file, job)
+	mentions_dispatch_key(object.remove(job, ["steps"]))
+	msg := sprintf("%s: job %s references %s outside its steps", [file.path, key, dispatch_key_name])
+}
+
+deny contains msg if {
+	some file in input
+	some key, job in file.contents.jobs
+	is_notify_job(file, job)
+	some step in job.steps
+	mentions_dispatch_key(without_private_key(step))
+	msg := sprintf("%s: job %s references %s outside the private-key input of its token step", [file.path, key, dispatch_key_name])
+}
+
+deny contains msg if {
+	some file in input
+	some key, job in file.contents.jobs
+	is_notify_job(file, job)
+	not job["if"] == notify_if
+	msg := sprintf("%s: job %s (%s) must have if: %s so no pull_request run can reach it", [file.path, key, notify_job_name, notify_if])
+}

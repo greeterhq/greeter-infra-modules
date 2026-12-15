@@ -1,4 +1,12 @@
 fileignoreconfig:
+- filename: openspec/changes/notify-docs-on-main/tasks.md
+  checksum: 0f91dd412254830a12a259e513ce4664b731b3972cd8b8fbdf906613649a7e0a
+- filename: openspec/changes/notify-docs-on-main/proposal.md
+  checksum: dad03f5abb6c2d73f960d959e8fe96a5f46b3465f0e6413f70158f6e8699ef72
+- filename: openspec/changes/notify-docs-on-main/specs/module-quality-gates/spec.md
+  checksum: ba61d6dc6bd31b8d5dd41d0006dc25563013ea41750770719b67e87027fb3b7c
+- filename: openspec/changes/notify-docs-on-main/design.md
+  checksum: efd3441aae39df7b24d252de99efdea160fd3d6f774986861011cea389bc5623
 - filename: openspec/specs/cost-estimates/spec.md
   checksum: 37a68aa517e4ffb1a1b2abff756483be6c100c586ced16ca3621bc6b37b9e518
 - filename: .github/workflows/cost.yml

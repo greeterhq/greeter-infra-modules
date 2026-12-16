@@ -916,7 +916,7 @@
             "Properties": {
                 "Code": {
                     "S3Bucket": "aws-sam-cli-managed-default-samclisourcebucket-ggi7phylxxj7",
-                    "S3Key": "4a0c11c79d22aa74641bf47155566719"
+                    "S3Key": "c98949367ebf804191c4ae634b082ff8"
                 },
                 "Handler": "lambda_function.handler",
                 "MemorySize": 256,

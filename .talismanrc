@@ -1,4 +1,14 @@
 fileignoreconfig:
+- filename: openspec/changes/narrow-canary-metrics-permission/design.md
+  checksum: dddb7f1e6e4a644d60c1c3bb712191dd13db25e89b539f124ce804d03a4c4e2f
+- filename: openspec/changes/narrow-canary-metrics-permission/specs/module-quality-gates/spec.md
+  checksum: 8e01c45ad868f4715aa6d7e7dacddb6d7292bd3be2164dcfc1be77097271264e
+- filename: openspec/changes/narrow-canary-metrics-permission/tasks.md
+  checksum: f0eec3ad7f56925a7afb7f1766d00e3627c029178094171c23cbe2de10d277a6
+- filename: openspec/changes/narrow-canary-metrics-permission/proposal.md
+  checksum: 0e455c1a5c28f82ff67c97e003932e0aec2c1ea5ed8bc1aed28ef38ef421394e
+- filename: openspec/changes/narrow-canary-metrics-permission/specs/observability-module/spec.md
+  checksum: 937128725b0f9b223d313fd36a27f8af3c376246e3ef36df4414a80b7e1beb32
 - filename: tests/scripts/ci-runs-weekly_test.rb
   checksum: 85fd8f83b1619f9af9a6d85775cf71b76df97d3aa5ad34d6664fe98fafc4e0b4
 - filename: tests/scripts/notify-docs-job-sends-docs-refresh_test.rb

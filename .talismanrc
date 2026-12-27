@@ -4,7 +4,7 @@ fileignoreconfig:
 - filename: openspec/changes/narrow-canary-metrics-permission/specs/module-quality-gates/spec.md
   checksum: 8e01c45ad868f4715aa6d7e7dacddb6d7292bd3be2164dcfc1be77097271264e
 - filename: openspec/changes/narrow-canary-metrics-permission/tasks.md
-  checksum: f0eec3ad7f56925a7afb7f1766d00e3627c029178094171c23cbe2de10d277a6
+  checksum: 27b187d13afbe9a100a7b9d295ef05c2c7bfeed105020c12e1846169e69c8cc9
 - filename: openspec/changes/narrow-canary-metrics-permission/proposal.md
   checksum: 0e455c1a5c28f82ff67c97e003932e0aec2c1ea5ed8bc1aed28ef38ef421394e
 - filename: openspec/changes/narrow-canary-metrics-permission/specs/observability-module/spec.md
@@ -176,7 +176,7 @@ fileignoreconfig:
 - filename: modules/kms-key/tests/key-rotation-and-key-policy.tftest.hcl
   checksum: f7b0befed941fbc0fbfe7e1607c95ffa203475e4dc5182ab15480baf54d0123c
 - filename: policy/tests/iam-identity-policies-have-no-wildcards_test.rego
-  checksum: d2d58dbb33bb8eb45f8d470dd508bb59e05557a6c45c971bff5d4a70568ef25b
+  checksum: 0d12ca418f570e645182fd1c62d65369f4e5358d094e034a84f74af6e227c2ad
 - filename: policy/tests/modules-contain-no-account-or-region-literals_test.rego
   checksum: 60ca9ba3f4c022da2bb9ec1c665f83e7f761c39603f1d31f54be650ced934ff8
 - filename: policy/tests/dynamodb-tables-have-pitr-and-sse-enabled_test.rego

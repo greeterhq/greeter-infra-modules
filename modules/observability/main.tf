@@ -458,8 +458,16 @@ resource "aws_iam_role_policy" "canary" {
       },
       {
         Effect   = "Allow"
-        Action   = ["s3:ListAllMyBuckets", "cloudwatch:PutMetricData"]
+        Action   = ["s3:ListAllMyBuckets"]
         Resource = "*"
+      },
+      # PutMetricData supports no resource types, so Resource stays "*" and the
+      # namespace condition is its only limit.
+      {
+        Effect    = "Allow"
+        Action    = ["cloudwatch:PutMetricData"]
+        Resource  = "*"
+        Condition = { StringEquals = { "cloudwatch:namespace" = "CloudWatchSynthetics" } }
       },
       {
         Effect   = "Allow"

@@ -4,7 +4,7 @@ fileignoreconfig:
 - filename: openspec/changes/narrow-canary-metrics-permission/specs/module-quality-gates/spec.md
   checksum: 8e01c45ad868f4715aa6d7e7dacddb6d7292bd3be2164dcfc1be77097271264e
 - filename: openspec/changes/narrow-canary-metrics-permission/tasks.md
-  checksum: 27b187d13afbe9a100a7b9d295ef05c2c7bfeed105020c12e1846169e69c8cc9
+  checksum: e70558c501d2baf13fddf9618a0d8de09c1c4864b750899955af2bf0940bf944
 - filename: openspec/changes/narrow-canary-metrics-permission/proposal.md
   checksum: 0e455c1a5c28f82ff67c97e003932e0aec2c1ea5ed8bc1aed28ef38ef421394e
 - filename: openspec/changes/narrow-canary-metrics-permission/specs/observability-module/spec.md
@@ -48,7 +48,7 @@ fileignoreconfig:
 - filename: openspec/specs/github-oidc-role-module/spec.md
   checksum: 5dc98a26981cd4f2282ff784c987b2e4502df0ec30fa1c6d7e790da24b1a43bd
 - filename: policy/iam.rego
-  checksum: db17646bc490107b086be80d4b35d0f3fd3cf5279e31a36b2e5f2b5bcf685f19
+  checksum: 0a92583f408deed7ca9abd82b0080d5fc71656bc8593bb9971eb1ade5850edb1
 - filename: examples/github-oidc-role/providers.tf
   checksum: 9becb3c431bd9af5895b885328b0e54f8d770e511362960720c45fadd306eda9
 - filename: modules/github-oidc-role/tests/trust-policy-allows-only-github-oidc-web-identity.tftest.hcl

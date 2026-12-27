@@ -66,8 +66,14 @@ run "the_policy_matches_the_template" {
         },
         {
           Effect   = "Allow"
-          Action   = ["s3:ListAllMyBuckets", "cloudwatch:PutMetricData"]
+          Action   = ["s3:ListAllMyBuckets"]
           Resource = "*"
+        },
+        {
+          Effect    = "Allow"
+          Action    = ["cloudwatch:PutMetricData"]
+          Resource  = "*"
+          Condition = { StringEquals = { "cloudwatch:namespace" = "CloudWatchSynthetics" } }
         },
         {
           Effect   = "Allow"
@@ -81,7 +87,7 @@ run "the_policy_matches_the_template" {
         },
       ]
     }
-    error_message = "The policy must have the template's four statements, in order."
+    error_message = "The policy must have five statements, in order: S3 object actions, ListAllMyBuckets, PutMetricData limited to the CloudWatchSynthetics namespace, logs and KMS."
   }
 }
 
@@ -99,7 +105,14 @@ run "the_plan_passes_the_iam_policy_rule" {
   assert {
     condition = [
       for statement in jsondecode(aws_iam_role_policy.canary.policy).Statement : statement.Action if statement.Resource == "*"
-    ] == [["s3:ListAllMyBuckets", "cloudwatch:PutMetricData"]]
-    error_message = "Resource * may appear only on a statement of s3:ListAllMyBuckets and cloudwatch:PutMetricData."
+    ] == [["s3:ListAllMyBuckets"], ["cloudwatch:PutMetricData"]]
+    error_message = "Resource * may appear only on two statements: s3:ListAllMyBuckets alone, then cloudwatch:PutMetricData alone."
+  }
+
+  assert {
+    condition = [
+      for statement in jsondecode(aws_iam_role_policy.canary.policy).Statement : try(statement.Condition, null) if statement.Resource == "*"
+    ] == [null, { StringEquals = { "cloudwatch:namespace" = "CloudWatchSynthetics" } }]
+    error_message = "ListAllMyBuckets must have no condition, and PutMetricData must be limited by StringEquals on cloudwatch:namespace CloudWatchSynthetics."
   }
 }

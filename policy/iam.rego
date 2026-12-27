@@ -6,7 +6,12 @@
 # aws_iam_role_policy `policy`, and every aws_iam_role `inline_policy`. Denies any
 # action containing "*", Resource "*" unless every action of the statement
 # is in the allowlist below (actions that support no resource types), and any
-# Allow statement that uses NotAction or NotResource. KMS key
+# Allow statement that uses NotAction or NotResource. cloudwatch:PutMetricData
+# supports no resource types either, but it is not on the allowlist: on
+# Resource "*" it is allowed only when the statement has a StringEquals condition
+# on cloudwatch:namespace whose value is a non-empty string or a non-empty list of
+# non-empty strings. Any other operator or key does not count, and the rule does
+# not fix which namespace. KMS key
 # policies are not identity policies and are not read. Policy documents that are
 # unknown at plan time cannot be checked.
 package plan_iam
@@ -17,9 +22,31 @@ resource_star_allowlist := {
 	"xray:PutTraceSegments",
 	"xray:PutSpans",
 	"xray:PutSpansForIndexing",
-	"cloudwatch:PutMetricData",
 	"cloudwatch:GetMetricData",
 	"s3:ListAllMyBuckets",
+}
+
+# On Resource "*", this action is allowed only under a namespace limit.
+namespace_limited_action := "cloudwatch:PutMetricData"
+
+valid_namespaces(value) if {
+	is_string(value)
+	value != ""
+}
+
+valid_namespaces(value) if {
+	is_array(value)
+	count(value) > 0
+	every member in value {
+		is_string(member)
+		member != ""
+	}
+}
+
+# Only StringEquals counts. A missing or non-object Condition, or a missing key,
+# leaves this undefined, so the statement is not limited.
+namespace_limited(statement) if {
+	valid_namespaces(statement.Condition.StringEquals["cloudwatch:namespace"])
 }
 
 as_array(value) := value if is_array(value)
@@ -68,6 +95,15 @@ deny contains msg if {
 	some [address, statement] in statements
 	"*" in as_array(statement.Resource)
 	some action in as_array(statement.Action)
+	action != namespace_limited_action
 	not action in resource_star_allowlist
 	msg := sprintf("%s: Resource \"*\" with action %q, which is not in the allowlist", [address, action])
+}
+
+deny contains msg if {
+	some [address, statement] in statements
+	"*" in as_array(statement.Resource)
+	namespace_limited_action in as_array(statement.Action)
+	not namespace_limited(statement)
+	msg := sprintf("%s: Resource \"*\" with action %q requires a StringEquals condition on cloudwatch:namespace with a non-empty namespace", [address, namespace_limited_action])
 }
